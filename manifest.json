@@ -1,0 +1,61 @@
+{
+  "manifest_version": 3,
+  "name": "__MSG_appName__",
+  "version": "1.8.0",
+  "description": "__MSG_appDesc__",
+  "permissions": [
+    "activeTab",
+    "storage",
+    "contextMenus",
+    "sidePanel",
+    "scripting"
+  ],
+  "host_permissions": [
+    "https://www.virustotal.com/",
+    "https://mb-api.abuse.ch/",
+    "https://api.threatminer.org/",
+    "https://cloudflare-dns.com/",
+    "https://hashlookup.circl.lu/",
+    "https://freeipapi.com/",
+    "https://api.abuseipdb.com/",
+    "https://urlscan.io/",
+    "https://who-dat.as93.net/",
+    "https://api.ipify.org/",
+    "https://rdap.org/",
+    "https://dns.google/",
+    "https://ipwho.is/",
+    "https://api64.ipify.org/"
+  ],
+  "action": {
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "48": "icons/icon-48.png",
+      "128": "icons/icon-128.png"
+    }
+  },
+  "side_panel": {
+    "default_path": "popup.html"
+  },
+  "icons": {
+    "16": "icons/icon-16.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "background": {
+    "service_worker": "service-worker.js"
+  },
+  "commands": {
+    "_execute_action": {
+      "suggested_key": {
+        "default": "Ctrl+Shift+Y",
+        "mac": "Command+Shift+Y"
+      },
+      "description": "Alternar o painel lateral do SiemTool"
+    }
+  },
+  "default_locale": "pt_BR",
+  "optional_host_permissions": [
+    "https://*/*",
+    "http://*/*"
+  ]
+}

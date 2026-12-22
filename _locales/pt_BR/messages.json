@@ -1,0 +1,8 @@
+{
+  "appName": {
+    "message": "SiemTool — Tradutor SIEM e Reputação de Indicadores"
+  },
+  "appDesc": {
+    "message": "Traduza consultas entre Wazuh, Splunk, Sentinel, QRadar, Elastic, Chronicle e LogScale e confira a reputação de IP, domínio e hash."
+  }
+}

@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SiemTool</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="app-container">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="logo-area">
+        <span class="logo-dot"></span>
+        <h1 class="logo-text">Siem<span>Tool</span></h1>
+      </div>
+      <div class="header-right">
+        <div class="badge-status ip-badge" id="user-ip-container" title="IP público: só é consultado quando você clica.">
+          <span id="user-ip-label" data-i18n="ipQuery">IP: consultar</span>
+        </div>
+        <button id="settings-btn" class="settings-btn" title="Configurações" aria-label="Configurações">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+        </button>
+        <button id="close-panel-btn" class="close-panel-btn" title="Fechar Painel Lateral" aria-label="Fechar Painel Lateral">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Blue Team View (SIEM Translator) -->
+    <div id="view-blue">
+      <!-- Controls Panel -->
+      <main class="controls-panel">
+      <!-- SIEM Visibility Selectors (Moved to top) -->
+      <div class="siem-selector-row">
+        <div class="selector-header">
+          <label data-i18n="showSiems">Exibir SIEMs</label>
+          <div style="display: flex; gap: 8px; align-items: center;">
+            <button id="copy-all-btn" class="copy-all-btn" title="Copiar todas as queries ativas de uma vez">
+              <span data-i18n="copyAll">Copiar Todas</span>
+            </button>
+            <label class="checkbox-container mode-selector" title="Inverte as queries geradas usando operadores de negação (NOT/!=)">
+              <input type="checkbox" id="exclude-mode">
+              <span data-i18n="exclude">Excluir (NOT)</span>
+            </label>
+          </div>
+        </div>
+        <span class="settings-help" data-i18n="schemaNote">Templates assumem schema comum (Wazuh 4.x + Sysmon, Defender/Sentinel, CIM do Splunk, QRadar padrão, ECS do Elastic, UDM do Chronicle, LogScale estilo ECS). Confira o campo no seu ambiente.</span>
+        <div class="checkbox-group">
+          <label class="checkbox-container">
+            <input type="checkbox" id="show-wazuh" checked>
+            Wazuh
+          </label>
+          <label class="checkbox-container">
+            <input type="checkbox" id="show-splunk" checked>
+            Splunk
+          </label>
+          <label class="checkbox-container">
+            <input type="checkbox" id="show-sentinel" checked>
+            Sentinel
+          </label>
+          <label class="checkbox-container">
+            <input type="checkbox" id="show-qradar" checked>
+            QRadar
+          </label>
+          <label class="checkbox-container">
+            <input type="checkbox" id="show-elastic">
+            Elastic
+          </label>
+          <label class="checkbox-container">
+            <input type="checkbox" id="show-chronicle">
+            Chronicle
+          </label>
+          <label class="checkbox-container">
+            <input type="checkbox" id="show-logscale">
+            LogScale
+          </label>
+        </div>
+      </div>
+
+      <div class="input-row">
+        <!-- Dynamic field selector -->
+        <div class="form-group flex-2">
+          <label for="select_field" data-i18n="searchField">Campo de Busca</label>
+          <select id="select_field" class="custom-select">
+            <!-- Dynamically populated -->
+          </select>
+        </div>
+
+        <!-- Dynamic time modifier -->
+        <div class="form-group flex-1">
+          <label for="select_time" data-i18n="period">Período</label>
+          <select id="select_time" class="custom-select">
+            <option value="none">Sem Limite</option>
+            <option value="24h">Últimas 24h</option>
+            <option value="7d">Últimos 7 dias</option>
+            <option value="30d">Últimos 30 dias</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Single Value Input -->
+      <div class="form-group" style="position: relative;">
+        <label for="input_value" data-i18n="searchValue">Valor de Pesquisa</label>
+        <div class="input-wrapper">
+          <input type="text" id="input_value" data-i18n-placeholder="placeholder" placeholder="Insira o IP, usuário, processo ou curinga (ex: 192.168.1.*)..." autocomplete="off" autofocus>
+          <button id="history-btn" class="history-btn" data-i18n-title="searchHistory" aria-label="Histórico de Pesquisa" title="Histórico">🕒</button>
+          <button id="clear-btn" class="clear-btn" data-i18n-title="clearField" aria-label="Limpar campo" title="Limpar">&times;</button>
+        </div>
+        <span id="detected-hint" class="settings-help hidden" style="display:block;margin-top:4px;"></span>
+        <!-- History Dropdown Menu -->
+        <div id="history-dropdown" class="history-dropdown hidden"></div>
+      </div>
+
+      <!-- Lote 4: extrair IOCs da aba (so no clique) + defang/refang -->
+      <div class="ioc-tools">
+        <button id="extract-iocs-btn" class="ioc-tool-btn ioc-tool-main" type="button" data-i18n="extractIocs">Extrair IOCs da página</button>
+        <button id="defang-btn" class="ioc-tool-btn" type="button" data-i18n="defang">Defang</button>
+        <button id="refang-btn" class="ioc-tool-btn" type="button" data-i18n="refang">Refang</button>
+      </div>
+      <div id="ioc-panel" class="ioc-panel hidden">
+        <div class="ioc-panel-header">
+          <span id="ioc-panel-title"></span>
+          <span class="ioc-panel-actions">
+            <button id="ioc-check-all-btn" class="ioc-tool-btn hidden" type="button" data-i18n="batchCheckAll">Consultar todos</button>
+            <button id="ioc-batch-cancel-btn" class="ioc-tool-btn hidden" type="button" data-i18n="batchCancel">Cancelar</button>
+            <button id="ioc-copy-summary-btn" class="ioc-tool-btn hidden" type="button" data-i18n="batchCopySummary">Copiar resumo</button>
+            <button id="ioc-copy-defanged-btn" class="ioc-tool-btn" type="button" data-i18n="copyDefangedList">Copiar lista defanged</button>
+            <button id="ioc-close-btn" class="ioc-tool-btn" type="button" data-i18n-title="closeIocPanel" aria-label="Fechar lista de IOCs" title="Fechar lista de IOCs">&times;</button>
+          </span>
+        </div>
+        <div id="ioc-batch-progress" class="ioc-batch-progress hidden" role="status"></div>
+        <div id="ioc-batch-notice" class="ioc-batch-notice hidden" role="status"></div>
+        <div id="ioc-panel-body"></div>
+      </div>
+      <div id="app-toast" class="app-toast" role="status"></div>
+
+      <!-- Unified Reputation Trigger & Results (Dynamic) -->
+      <div id="reputation-trigger-container" class="vt-trigger-container hidden">
+        <button id="reputation-check-btn" class="vt-check-btn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="vt-icon"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+          <span id="reputation-btn-text" data-i18n="checkReputation">Consultar Reputação</span>
+        </button>
+      </div>
+
+      <div id="reputation-result-target-blue">
+        <div id="reputation-result-container" class="vt-result-container hidden">
+          <div class="vt-result-header">
+            <div class="vt-title-row">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="vt-shield-icon"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+              <span id="reputation-title-text" data-i18n="reputationWord">Reputação</span>
+              <span id="reputation-cache-badge" class="rep-cache-badge hidden"></span>
+              <button id="reputation-refresh-btn" class="vt-action-btn hidden" type="button" data-i18n="refresh">Atualizar</button>
+            </div>
+            <div class="vt-actions">
+              <button id="reputation-export-txt" class="vt-action-btn" data-i18n-title="exportTxtTitle" title="Exportar TXT">TXT</button>
+              <button id="reputation-export-pdf" class="vt-action-btn" data-i18n-title="exportPdfTitle" title="Exportar PDF">PDF</button>
+              <button id="reputation-toggle-collapse" class="vt-action-btn" data-i18n-title="collapseExpand" title="Recolher/Expandir">
+                <svg class="chevron-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+              </button>
+              <button id="reputation-close" class="vt-action-btn close-vt" data-i18n-title="closeWord" title="Fechar">&times;</button>
+            </div>
+          </div>
+          
+          <!-- Tab Navigation Bar -->
+          <div id="reputation-tabs-bar" class="hash-tabs">
+            <!-- Hash Tabs -->
+            <button class="hash-tab active" id="hash-tab-cymru" data-hash-tab="cymru">Cymru MHR</button>
+            <button class="hash-tab" id="hash-tab-threatminer" data-hash-tab="threatminer">ThreatMiner</button>
+            <button class="hash-tab" id="hash-tab-circl" data-hash-tab="circl">CIRCL</button>
+            
+            <!-- IP Tabs -->
+            <button class="hash-tab" id="hash-tab-ipgeo" data-hash-tab="ipgeo">IP Geo</button>
+            <button class="hash-tab" id="hash-tab-abuseipdb" data-hash-tab="abuseipdb">AbuseIPDB</button>
+
+            <!-- Domain Tabs -->
+            <button class="hash-tab" id="hash-tab-whois" data-hash-tab="whois">WHOIS</button>
+            <button class="hash-tab" id="hash-tab-urlscan" data-hash-tab="urlscan">urlscan.io</button>
+            
+            <!-- Shared / Configurable Tabs -->
+            <button class="hash-tab" id="hash-tab-vt" data-hash-tab="vt">VirusTotal</button>
+            <button class="hash-tab" id="hash-tab-mb" data-hash-tab="mb">MalwareBazaar</button>
+          </div>
+          
+          <div id="reputation-error" class="vt-result-body hidden"></div>
+          <div id="reputation-result-body" class="vt-result-body">
+            <!-- Hash content divs -->
+            <div id="tab-content-cymru" class="tab-content">
+              <div class="vt-loading" data-i18n="waitingCheck">Aguardando consulta...</div>
+            </div>
+            <div id="tab-content-threatminer" class="tab-content hidden">
+              <div class="vt-loading" data-i18n="waitingCheck">Aguardando consulta...</div>
+            </div>
+            <div id="tab-content-circl" class="tab-content hidden">
+              <div class="vt-loading" data-i18n="waitingCheck">Aguardando consulta...</div>
+            </div>
+            
+            <!-- IP content divs -->
+            <div id="tab-content-ipgeo" class="tab-content hidden">
+              <div class="vt-loading" data-i18n="waitingCheck">Aguardando consulta...</div>
+            </div>
+            <div id="tab-content-abuseipdb" class="tab-content hidden">
+              <div class="vt-loading" data-i18n="waitingCheck">Aguardando consulta...</div>
+            </div>
+
+            <!-- Domain content divs -->
+            <div id="tab-content-whois" class="tab-content hidden">
+              <div class="vt-loading" data-i18n="waitingCheck">Aguardando consulta...</div>
+            </div>
+            <div id="tab-content-urlscan" class="tab-content hidden">
+              <div class="vt-loading" data-i18n="waitingCheck">Aguardando consulta...</div>
+            </div>
+            
+            <!-- Shared content divs -->
+            <div id="tab-content-vt" class="tab-content hidden">
+              <div class="vt-loading" data-i18n="waitingCheck">Aguardando consulta...</div>
+            </div>
+            <div id="tab-content-mb" class="tab-content hidden">
+              <div class="vt-loading" data-i18n="waitingCheck">Aguardando consulta...</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    <!-- Query Output Stack -->
+    <section class="output-grid">
+      <!-- Wazuh -->
+      <div class="card" id="card-wazuh" data-siem="wazuh">
+        <div class="card-header">
+          <div class="siem-info">
+            <svg class="chevron-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+            <span class="siem-badge wazuh">WAZUH</span>
+            <div class="wazuh-tabs">
+              <button class="wazuh-tab active" data-wazuh-target="dql" title="Wazuh Dashboard DQL">DQL</button>
+              <button class="wazuh-tab" data-wazuh-target="lucene" title="Lucene Query Syntax">Lucene</button>
+              <button class="wazuh-tab" data-wazuh-target="wql" title="Wazuh Query Language (API/Inventário)">WQL</button>
+            </div>
+          </div>
+          <div class="card-actions">
+            <span class="context-match-dot" title="Corresponde ao contexto da aba ativa"></span>
+            <button class="copy-btn hidden" id="wazuh-copy-encoded" aria-label="Copiar query do Wazuh com URL encoding">
+              <span class="btn-text">URL Encoded</span>
+              <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+              <svg class="check-icon hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            </button>
+            <button class="copy-btn" data-target="output_wazuh" aria-label="Copiar query do Wazuh">
+              <span class="btn-text">Copiar</span>
+              <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+              <svg class="check-icon hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            </button>
+          </div>
+        </div>
+        <div class="card-body">
+          <textarea id="output_wazuh" readonly placeholder="Aguardando entrada..."></textarea>
+        </div>
+        <div id="wazuh-wql-warning" class="card-footer-tip hidden">
+          ⚠️ Nota: O ";" no WQL precisa de URL Encode (%3B) na API/cURL para evitar quebra de shell.
+        </div>
+      </div>
+
+      <!-- Splunk -->
+      <div class="card" id="card-splunk" data-siem="splunk">
+        <div class="card-header">
+          <div class="siem-info">
+            <svg class="chevron-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+            <span class="siem-badge splunk">SPLUNK</span>
+            <span class="siem-lang">SPL</span>
+          </div>
+          <div class="card-actions">
+            <span class="context-match-dot" title="Corresponde ao contexto da aba ativa"></span>
+            <button class="copy-btn" data-target="output_splunk" aria-label="Copiar query do Splunk">
+              <span class="btn-text">Copiar</span>
+              <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+              <svg class="check-icon hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            </button>
+          </div>
+        </div>
+        <div class="card-body">
+          <textarea id="output_splunk" readonly placeholder="Aguardando entrada..."></textarea>
+        </div>
+      </div>
+
+      <!-- Microsoft Sentinel -->
+      <div class="card" id="card-sentinel" data-siem="sentinel">
+        <div class="card-header">
+          <div class="siem-info">
+            <svg class="chevron-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+            <span class="siem-badge sentinel">SENTINEL</span>
+            <span class="siem-lang">KQL</span>
+          </div>
+          <div class="card-actions">
+            <span class="context-match-dot" title="Corresponde ao contexto da aba ativa"></span>
+            <button class="copy-btn" data-target="output_sentinel" aria-label="Copiar query do Sentinel">
+              <span class="btn-text">Copiar</span>
+              <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+              <svg class="check-icon hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            </button>
+          </div>
+        </div>
+        <div class="card-body">
+          <textarea id="output_sentinel" readonly placeholder="Aguardando entrada..."></textarea>
+        </div>
+      </div>
+
+      <!-- IBM QRadar -->
+      <div class="card" id="card-qradar" data-siem="qradar">
+        <div class="card-header">
+          <div class="siem-info">
+            <svg class="chevron-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+            <span class="siem-badge qradar">QRADAR</span>
+            <span class="siem-lang">AQL</span>
+          </div>
+          <div class="card-actions">
+            <span class="context-match-dot" title="Corresponde ao contexto da aba ativa"></span>
+            <button class="copy-btn" data-target="output_qradar" aria-label="Copiar query do QRadar">
+              <span class="btn-text">Copiar</span>
+              <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+              <svg class="check-icon hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            </button>
+          </div>
+        </div>
+        <div class="card-body">
+          <textarea id="output_qradar" readonly placeholder="Aguardando entrada..."></textarea>
+        </div>
+      </div>
+
+      <!-- Elastic -->
+      <div class="card" id="card-elastic" data-siem="elastic" style="display:none">
+        <div class="card-header">
+          <div class="siem-info">
+            <svg class="chevron-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+            <span class="siem-badge elastic">ELASTIC</span>
+            <span class="siem-lang">KQL</span>
+          </div>
+          <div class="card-actions">
+            <span class="context-match-dot" title="Corresponde ao contexto da aba ativa"></span>
+            <button class="copy-btn" data-target="output_elastic" aria-label="Copiar query do Elastic">
+              <span class="btn-text">Copiar</span>
+              <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+              <svg class="check-icon hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            </button>
+          </div>
+        </div>
+        <div class="card-body">
+          <textarea id="output_elastic" readonly placeholder="Aguardando entrada..."></textarea>
+        </div>
+      </div>
+
+      <!-- Chronicle -->
+      <div class="card" id="card-chronicle" data-siem="chronicle" style="display:none">
+        <div class="card-header">
+          <div class="siem-info">
+            <svg class="chevron-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+            <span class="siem-badge chronicle">CHRONICLE</span>
+            <span class="siem-lang">YARA-L</span>
+          </div>
+          <div class="card-actions">
+            <span class="context-match-dot" title="Corresponde ao contexto da aba ativa"></span>
+            <button class="copy-btn" data-target="output_chronicle" aria-label="Copiar query do Chronicle">
+              <span class="btn-text">Copiar</span>
+              <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+              <svg class="check-icon hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            </button>
+          </div>
+        </div>
+        <div class="card-body">
+          <textarea id="output_chronicle" readonly placeholder="Aguardando entrada..."></textarea>
+        </div>
+      </div>
+
+      <!-- LogScale -->
+      <div class="card" id="card-logscale" data-siem="logscale" style="display:none">
+        <div class="card-header">
+          <div class="siem-info">
+            <svg class="chevron-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+            <span class="siem-badge logscale">LOGSCALE</span>
+            <span class="siem-lang">CQL</span>
+          </div>
+          <div class="card-actions">
+            <span class="context-match-dot" title="Corresponde ao contexto da aba ativa"></span>
+            <button class="copy-btn" data-target="output_logscale" aria-label="Copiar query do LogScale">
+              <span class="btn-text">Copiar</span>
+              <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+              <svg class="check-icon hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            </button>
+          </div>
+        </div>
+        <div class="card-body">
+          <textarea id="output_logscale" readonly placeholder="Aguardando entrada..."></textarea>
+        </div>
+      </div>
+
+    </section>
+  </div>
+
+  <!-- Red Team View (Pentest / Attack) -->
+    <!-- Footer -->
+    <footer class="app-footer">
+      <p>Desenvolvido por Percio Castelo &bull; Consultas externas só quando você pede</p>
+    </footer>
+  </div>
+
+  <!-- Settings Panel Overlay -->
+  <div id="settings-panel" class="settings-panel hidden">
+    <div class="settings-content">
+      <header class="settings-header">
+        <h2 data-i18n="settings">Configurações</h2>
+        <button id="close-settings-btn" class="close-settings-btn" title="Fechar Configurações" aria-label="Fechar Configurações">&times;</button>
+      </header>
+      <div class="settings-body">
+        <div class="settings-section">
+          <label class="checkbox-container">
+            <input type="checkbox" id="vt-enable">
+            <span data-i18n="enableVt">Ativar consulta ao VirusTotal</span>
+          </label>
+          <div class="settings-group vt-config-group" id="vt-config-group">
+            <label for="vt-api-keys" data-i18n="vtKeys">Chaves de API do VirusTotal (uma por linha)</label>
+            <textarea id="vt-api-keys" class="secret-field" autocomplete="off" spellcheck="false" placeholder="Cole suas chaves de API do VirusTotal aqui, uma por linha..." rows="4"></textarea>
+            <span class="settings-help"><span data-i18n="keyHelp">Se uma chave atingir o limite da sua conta, a próxima da lista é tentada. Use só chaves suas.</span></span>
+          </div>
+        </div>
+
+        <hr class="settings-divider" style="border: 0; border-top: 1px solid rgba(255, 255, 255, 0.05); margin: 4px 0;">
+
+        <div class="settings-section">
+          <label class="checkbox-container">
+            <input type="checkbox" id="mb-enable">
+            <span data-i18n="enableMb">Ativar consulta ao MalwareBazaar</span>
+          </label>
+          <div class="settings-group mb-config-group" id="mb-config-group">
+            <label for="mb-api-keys" data-i18n="mbKeys">Chaves de API do MalwareBazaar (uma por linha)</label>
+            <textarea id="mb-api-keys" class="secret-field" autocomplete="off" spellcheck="false" placeholder="Cole suas chaves de API do MalwareBazaar aqui, uma por linha..." rows="4"></textarea>
+            <span class="settings-help"><span data-i18n="keyHelp">Se uma chave atingir o limite da sua conta, a próxima da lista é tentada. Use só chaves suas.</span></span>
+          </div>
+        </div>
+
+        <hr class="settings-divider" style="border: 0; border-top: 1px solid rgba(255, 255, 255, 0.05); margin: 4px 0;">
+
+        <div class="settings-section">
+          <label class="checkbox-container">
+            <input type="checkbox" id="abuseipdb-enable">
+            <span data-i18n="enableAbuse">Ativar consulta ao AbuseIPDB</span>
+          </label>
+          <div class="settings-group abuseipdb-config-group" id="abuseipdb-config-group">
+            <label for="abuseipdb-api-keys" data-i18n="abuseKeys">Chaves de API do AbuseIPDB (uma por linha)</label>
+            <textarea id="abuseipdb-api-keys" class="secret-field" autocomplete="off" spellcheck="false" placeholder="Cole suas chaves de API do AbuseIPDB aqui, uma por linha..." rows="4"></textarea>
+            <span class="settings-help"><span data-i18n="keyHelp">Se uma chave atingir o limite da sua conta, a próxima da lista é tentada. Use só chaves suas.</span></span>
+          </div>
+        </div>
+
+        <hr class="settings-divider" style="border: 0; border-top: 1px solid rgba(255, 255, 255, 0.05); margin: 4px 0;">
+
+        <div class="settings-section">
+          <div class="settings-group">
+            <label for="language-select" style="display: block; margin-bottom: 6px;" data-i18n="language">Idioma da interface</label>
+            <select id="language-select" class="custom-select">
+              <option value="auto">Automático (navegador) / Automatic</option>
+              <option value="pt">Português</option>
+              <option value="en">English</option>
+            </select>
+          </div>
+        </div>
+
+        <hr class="settings-divider" style="border: 0; border-top: 1px solid rgba(255, 255, 255, 0.05); margin: 4px 0;">
+
+        <hr class="settings-divider" style="border: 0; border-top: 1px solid rgba(255, 255, 255, 0.05); margin: 4px 0;">
+        <div class="settings-section">
+          <label class="checkbox-container">
+            <input type="checkbox" id="show-api-keys">
+            <span data-i18n="showKeys">Mostrar chaves de API</span>
+          </label>
+          <span class="settings-help"><span data-i18n="privacyNote">As chaves ficam salvas só neste navegador, sem sincronização. O indicador consultado (IP, domínio ou hash) é enviado apenas às fontes da consulta que você disparar.</span></span>
+          <div style="display: flex; gap: 8px; margin-top: 8px;">
+            <button id="clear-history-btn" class="settings-danger-btn" type="button" data-i18n="clearHistory">Limpar histórico</button>
+            <button id="clear-keys-btn" class="settings-danger-btn" type="button" data-i18n="clearKeys">Apagar chaves salvas</button>
+            <button id="clear-rep-cache-btn" class="settings-danger-btn" type="button" data-i18n="clearRepCache">Limpar cache de reputação</button>
+          </div>
+          <span class="settings-help"><span data-i18n="configBackupHelp">O arquivo de configurações não inclui histórico nem cache. Exportar com chaves grava segredos no arquivo: guarde-o em local seguro.</span></span>
+          <div style="display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap;">
+            <button id="export-settings-btn" class="settings-danger-btn" type="button" data-i18n="exportSettings">Exportar configurações</button>
+            <button id="export-settings-keys-btn" class="settings-danger-btn" type="button" data-i18n="exportSettingsWithKeys">Exportar com chaves de API</button>
+            <button id="import-settings-btn" class="settings-danger-btn" type="button" data-i18n="importSettings">Importar configurações</button>
+            <button id="show-intro-btn" class="settings-danger-btn" type="button" data-i18n="showIntroAgain">Ver introdução novamente</button>
+            <input id="import-settings-file" type="file" accept="application/json,.json" class="hidden">
+          </div>
+        </div>
+      </div>
+      <footer class="settings-footer">
+        <button id="save-settings-btn" class="save-settings-btn" data-i18n="saveSettings">Salvar Configurações</button>
+      </footer>
+    </div>
+  </div>
+
+
+  <!-- Lote 7: onboarding de primeira abertura (dispensavel) -->
+  <div id="onboarding-panel" class="onboarding-panel hidden">
+    <div class="onboarding-content" role="dialog" aria-modal="false" aria-labelledby="onboarding-step-1-title">
+      <header class="onboarding-header">
+        <span class="logo-text">Siem<span>Tool</span></span>
+        <span id="onboarding-progress" class="onboarding-progress">1 / 3</span>
+        <button id="onboarding-close-btn" class="close-settings-btn" type="button" data-i18n-title="introClose" title="Fechar introdução" aria-label="Fechar introdução">&times;</button>
+      </header>
+      <div class="onboarding-body">
+        <section class="onboarding-step" id="onboarding-step-1">
+          <h2 id="onboarding-step-1-title" data-i18n="introStep1Title">Traduza entre SIEMs</h2>
+          <p data-i18n="introStep1Body">Cole um indicador e copie a query pronta para os sete SIEMs.</p>
+        </section>
+        <section class="onboarding-step hidden" id="onboarding-step-2">
+          <h2 data-i18n="introStep2Title">Extraia IOCs da página</h2>
+          <p data-i18n="introStep2Body">Extraia os indicadores da página e consulte todos de uma vez.</p>
+        </section>
+        <section class="onboarding-step hidden" id="onboarding-step-3">
+          <h2 data-i18n="introStep3Title">Reputação e chaves</h2>
+          <p data-i18n="introStep3Body">Fontes sem chave já funcionam; as demais pedem sua chave gratuita.</p>
+        </section>
+      </div>
+      <footer class="onboarding-footer">
+        <button id="onboarding-skip-btn" class="onboarding-skip-btn" type="button" data-i18n="introSkip">Pular</button>
+        <button id="onboarding-next-btn" class="onboarding-next-btn" type="button" data-i18n="introNext">Próximo</button>
+        <button id="onboarding-finish-btn" class="onboarding-next-btn hidden" type="button" data-i18n="introFinish">Concluir</button>
+      </footer>
+    </div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
