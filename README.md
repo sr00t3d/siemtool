@@ -14,7 +14,13 @@ Versão atual: **1.0.0** (primeira release pública). Histórico em [CHANGELOG.m
 |---|---|
 | ![Extrair IOCs da página](docs/uso-02-extrair-iocs.png) | ![Consultar todos](docs/uso-03-consultar-todos.png) |
 
-**Vídeo de uso (64 s, com narração):** [video-uso-siemtool.mp4](docs/video-uso-siemtool.mp4)
+**Vídeo de uso (64 s, com narração):**
+
+
+
+https://github.com/user-attachments/assets/34bdf25e-cac2-4467-a457-a3247501aded
+
+
 
 ## Recursos
 
