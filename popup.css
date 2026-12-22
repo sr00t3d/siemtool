@@ -562,6 +562,20 @@ label {
   transition: all 0.2s ease;
 }
 
+.footer-links {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.footer-links a {
+  border: 1px solid var(--border-color);
+  border-radius: 999px;
+  padding: 5px 14px;
+  font-size: 11px;
+}
+
 .app-footer a:hover {
   color: var(--neon-pink);
   text-shadow: 0 0 8px var(--neon-pink-glow);

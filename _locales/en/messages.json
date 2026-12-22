@@ -3,6 +3,6 @@
     "message": "SiemTool — SIEM Query Translator & Indicator Reputation"
   },
   "appDesc": {
-    "message": "Translate queries across Wazuh, Splunk, Sentinel, QRadar, Elastic, Chronicle and LogScale, and check IP, domain and hash reputation."
+    "message": "Translate queries across seven SIEM platforms and check IP, domain and hash reputation in a single side panel."
   }
 }

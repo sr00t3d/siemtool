@@ -2,6 +2,11 @@
 
 Histórico de versões da extensão. A numeração pública começa na **1.0.0**, primeira release pública, em 22/12/2026. Antes disso houve um ciclo de desenvolvimento interno (numeração interna 1.0–1.8, dezembro de 2026), registrado abaixo como pré-release para não perder o histórico; os números internos não foram publicados em loja nenhuma.
 
+## 1.0.1 — 22/12/2026
+
+- Botões no rodapé do painel: Site, GitHub e Doar.
+- Resumo da extensão sem enumerar marcas (rejeição da Chrome Web Store por spam de palavra-chave, Yellow Argon).
+
 ## 1.0.0 — 22/12/2026 (primeira release pública)
 
 Consolida todo o desenvolvimento interno registrado abaixo. O que a 1.0.0 entrega:
