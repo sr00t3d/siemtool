@@ -4,6 +4,8 @@ Extensão de navegador (Manifest V3, painel lateral) para analistas de SOC e tim
 
 Versão atual: **1.0.0** (primeira release pública). Histórico em [CHANGELOG.md](CHANGELOG.md).
 
+**Projeto:** [perciocastelo.com.br/projetos/br/siemtool.html](https://perciocastelo.com.br/projetos/br/siemtool.html) · [English](https://perciocastelo.com.br/projetos/en/siemtool.html) · **Privacidade:** [política publicada](https://perciocastelo.com.br/projetos/siemtool/privacidade.html) · **Download:** [release v1.0.0](https://github.com/sr00t3d/siemtool/releases/tag/v1.0.0)
+
 ## Capturas e vídeo
 
 ![Um indicador, sete SIEMs](docs/captura-1280x800.png)

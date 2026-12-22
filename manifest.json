@@ -3,6 +3,7 @@
   "name": "__MSG_appName__",
   "version": "1.0.0",
   "description": "__MSG_appDesc__",
+  "homepage_url": "https://perciocastelo.com.br/projetos/br/siemtool.html",
   "permissions": [
     "activeTab",
     "storage",
