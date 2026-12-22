@@ -2,7 +2,7 @@
 
 Extensão de navegador (Manifest V3, painel lateral) para analistas de SOC e times de detecção e resposta: traduz um indicador para a sintaxe de sete SIEMs e consulta a reputação de IP, domínio e hash em fontes públicas e nas APIs que o próprio usuário configurar. Interface em português e inglês.
 
-Versão atual: **1.8.0**. Histórico em [CHANGELOG.md](CHANGELOG.md).
+Versão atual: **1.0.0** (primeira release pública). Histórico em [CHANGELOG.md](CHANGELOG.md).
 
 ## Recursos
 
