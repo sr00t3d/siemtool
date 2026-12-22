@@ -4,6 +4,18 @@ Extensão de navegador (Manifest V3, painel lateral) para analistas de SOC e tim
 
 Versão atual: **1.0.0** (primeira release pública). Histórico em [CHANGELOG.md](CHANGELOG.md).
 
+## Capturas e vídeo
+
+![Um indicador, sete SIEMs](docs/captura-1280x800.png)
+
+![Da página ao veredito: IOCs extraídos e reputação em lote](docs/captura-reputacao-1280x800.png)
+
+| Extrair IOCs da página | Consultar todos |
+|---|---|
+| ![Extrair IOCs da página](docs/uso-02-extrair-iocs.png) | ![Consultar todos](docs/uso-03-consultar-todos.png) |
+
+**Vídeo de uso (64 s, com narração):** [video-uso-siemtool.mp4](docs/video-uso-siemtool.mp4)
+
 ## Recursos
 
 ### Tradutor SIEM
