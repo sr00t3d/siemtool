@@ -4,7 +4,7 @@ Extensão de navegador (Manifest V3, painel lateral) para analistas de SOC e tim
 
 Versão atual: **1.0.0** (primeira release pública). Histórico em [CHANGELOG.md](CHANGELOG.md).
 
-**Projeto:** [perciocastelo.com.br/projetos/br/siemtool.html](https://perciocastelo.com.br/projetos/br/siemtool.html) · [English](https://perciocastelo.com.br/projetos/en/siemtool.html) · **Privacidade:** [política publicada](https://perciocastelo.com.br/projetos/siemtool/privacidade.html) · **Download:** [release v1.0.0](https://github.com/sr00t3d/siemtool/releases/tag/v1.0.0)
+**Projeto:** [perciocastelo.com.br/projetos/br/siemtool.html](https://perciocastelo.com.br/projetos/br/siemtool.html) · [English](https://perciocastelo.com.br/projetos/en/siemtool.html) · **Privacidade:** [política publicada](https://perciocastelo.com.br/projetos/siemtool/privacidade.html) · **Download:** [release v1.0.1](https://github.com/sr00t3d/siemtool/releases/tag/v1.0.1)
 
 ## Capturas e vídeo
 
@@ -73,7 +73,7 @@ Atalho sugerido para abrir o painel: `Ctrl+Shift+Y` (`Command+Shift+Y` no macOS)
 
 ## Instalar para testar
 
-A extensão ainda não está publicada em loja nenhuma; a instalação é manual, para teste. Este repositório contém a versão pública (tradutor SIEM + reputação).
+Publicada na [Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/abnckkpikkgnoenmodgcjoldgpjaniii); Chrome e Firefox em análise. Este repositório contém a versão pública (tradutor SIEM + reputação).
 
 ### Chrome, Brave e Edge
 
@@ -110,4 +110,4 @@ CHANGELOG.md           Histórico de versões
 
 ## Licença
 
-Ainda não definida. A licença de uso e distribuição será definida pelo autor; até lá, nenhum direito de redistribuição é concedido por este repositório.
+Apache-2.0. Veja o arquivo [LICENSE](LICENSE).
