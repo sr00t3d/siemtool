@@ -73,7 +73,7 @@ Atalho sugerido para abrir o painel: `Ctrl+Shift+Y` (`Command+Shift+Y` no macOS)
 
 ## Instalar para testar
 
-Publicada na [Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/abnckkpikkgnoenmodgcjoldgpjaniii); Chrome e Firefox em análise. Este repositório contém a versão pública (tradutor SIEM + reputação).
+Publicada na [Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/abnckkpikkgnoenmodgcjoldgpjaniii) e na [Chrome Web Store](https://chromewebstore.google.com/detail/dehnkfdnandddmdoghiobcgpbgclbkje); Firefox em análise. Este repositório contém a versão pública (tradutor SIEM + reputação).
 
 ### Chrome, Brave e Edge
 
