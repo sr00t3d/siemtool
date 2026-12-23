@@ -75,6 +75,18 @@
             <input type="checkbox" id="show-logscale">
             LogScale
           </label>
+          <label class="checkbox-container">
+            <input type="checkbox" id="show-crowdstrike">
+            CrowdStrike
+          </label>
+          <label class="checkbox-container">
+            <input type="checkbox" id="show-defender">
+            Defender AH
+          </label>
+          <label class="checkbox-container">
+            <input type="checkbox" id="show-sigma">
+            Sigma
+          </label>
         </div>
       </div>
 
@@ -108,6 +120,7 @@
           <button id="clear-btn" class="clear-btn" data-i18n-title="clearField" aria-label="Limpar campo" title="Limpar">&times;</button>
         </div>
         <span id="detected-hint" class="settings-help hidden" style="display:block;margin-top:4px;"></span>
+        <div id="lolbas-alert" class="lolbas-alert hidden" role="status"></div>
         <!-- History Dropdown Menu -->
         <div id="history-dropdown" class="history-dropdown hidden"></div>
       </div>
@@ -123,6 +136,7 @@
           <span id="ioc-panel-title"></span>
           <span class="ioc-panel-actions">
             <button id="ioc-check-all-btn" class="ioc-tool-btn hidden" type="button" data-i18n="batchCheckAll">Consultar todos</button>
+            <button id="ioc-batch-queries-btn" class="ioc-tool-btn hidden" type="button" data-i18n="batchQueries">Gerar queries do lote</button>
             <button id="ioc-batch-cancel-btn" class="ioc-tool-btn hidden" type="button" data-i18n="batchCancel">Cancelar</button>
             <button id="ioc-copy-summary-btn" class="ioc-tool-btn hidden" type="button" data-i18n="batchCopySummary">Copiar resumo</button>
             <button id="ioc-copy-defanged-btn" class="ioc-tool-btn" type="button" data-i18n="copyDefangedList">Copiar lista defanged</button>
@@ -132,6 +146,7 @@
         <div id="ioc-batch-progress" class="ioc-batch-progress hidden" role="status"></div>
         <div id="ioc-batch-notice" class="ioc-batch-notice hidden" role="status"></div>
         <div id="ioc-panel-body"></div>
+        <div id="cve-result" class="cve-result hidden" role="status"></div>
       </div>
       <div id="app-toast" class="app-toast" role="status"></div>
 
@@ -180,6 +195,11 @@
             <!-- Shared / Configurable Tabs -->
             <button class="hash-tab" id="hash-tab-vt" data-hash-tab="vt">VirusTotal</button>
             <button class="hash-tab" id="hash-tab-mb" data-hash-tab="mb">MalwareBazaar</button>
+            <button class="hash-tab" id="hash-tab-shodan" data-hash-tab="shodan">Shodan</button>
+            <button class="hash-tab" id="hash-tab-greynoise" data-hash-tab="greynoise">GreyNoise</button>
+            <button class="hash-tab" id="hash-tab-otx" data-hash-tab="otx">OTX</button>
+            <button class="hash-tab" id="hash-tab-urlhaus" data-hash-tab="urlhaus">URLhaus</button>
+            <button class="hash-tab" id="hash-tab-threatfox" data-hash-tab="threatfox">ThreatFox</button>
           </div>
           
           <div id="reputation-error" class="vt-result-body hidden"></div>
@@ -218,6 +238,11 @@
             <div id="tab-content-mb" class="tab-content hidden">
               <div class="vt-loading" data-i18n="waitingCheck">Aguardando consulta...</div>
             </div>
+            <div id="tab-content-shodan" class="tab-content hidden"><div class="vt-loading" data-i18n="waitingCheck">Aguardando consulta...</div></div>
+            <div id="tab-content-greynoise" class="tab-content hidden"><div class="vt-loading" data-i18n="waitingCheck">Aguardando consulta...</div></div>
+            <div id="tab-content-otx" class="tab-content hidden"><div class="vt-loading" data-i18n="waitingCheck">Aguardando consulta...</div></div>
+            <div id="tab-content-urlhaus" class="tab-content hidden"><div class="vt-loading" data-i18n="waitingCheck">Aguardando consulta...</div></div>
+            <div id="tab-content-threatfox" class="tab-content hidden"><div class="vt-loading" data-i18n="waitingCheck">Aguardando consulta...</div></div>
           </div>
         </div>
       </div>
@@ -404,6 +429,72 @@
         </div>
       </div>
 
+      <!-- CrowdStrike Falcon (1.2.0) -->
+      <div class="card" id="card-crowdstrike" data-siem="crowdstrike" style="display:none">
+        <div class="card-header">
+          <div class="siem-info">
+            <svg class="chevron-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            <span class="siem-badge crowdstrike">CROWDSTRIKE</span>
+            <span class="siem-lang">CQL</span>
+          </div>
+          <div class="card-actions">
+            <span class="context-match-dot" title="Corresponde ao contexto da aba ativa"></span>
+            <button class="copy-btn" data-target="output_crowdstrike" aria-label="Copiar query CrowdStrike Falcon">
+              <span class="btn-text">Copiar</span>
+              <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+              <svg class="check-icon hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            </button>
+          </div>
+        </div>
+        <div class="card-body">
+          <textarea id="output_crowdstrike" readonly placeholder="Aguardando entrada..."></textarea>
+        </div>
+      </div>
+
+      <!-- Microsoft Defender Advanced Hunting (1.2.0) -->
+      <div class="card" id="card-defender" data-siem="defender" style="display:none">
+        <div class="card-header">
+          <div class="siem-info">
+            <svg class="chevron-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            <span class="siem-badge defender">DEFENDER AH</span>
+            <span class="siem-lang">KQL</span>
+          </div>
+          <div class="card-actions">
+            <span class="context-match-dot" title="Corresponde ao contexto da aba ativa"></span>
+            <button class="copy-btn" data-target="output_defender" aria-label="Copiar query Microsoft Defender Advanced Hunting">
+              <span class="btn-text">Copiar</span>
+              <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+              <svg class="check-icon hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            </button>
+          </div>
+        </div>
+        <div class="card-body">
+          <textarea id="output_defender" readonly placeholder="Aguardando entrada..."></textarea>
+        </div>
+      </div>
+
+      <!-- Sigma (1.1.0) -->
+      <div class="card" id="card-sigma" data-siem="sigma" style="display:none">
+        <div class="card-header">
+          <div class="siem-info">
+            <svg class="chevron-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            <span class="siem-badge sigma">SIGMA</span>
+            <span class="siem-lang">YAML</span>
+          </div>
+          <div class="card-actions">
+            <button class="copy-btn" data-target="output_sigma" aria-label="Copiar regra Sigma">
+              <span class="btn-text">Copiar</span>
+              <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+              <svg class="check-icon hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            </button>
+          </div>
+        </div>
+        <div class="card-body">
+          <textarea id="output_sigma" readonly placeholder="Aguardando entrada..."></textarea>
+        </div>
+        <div class="card-footer-tip" data-i18n="sigmaNote">Regra Sigma gerada localmente a partir do campo e valor atuais.</div>
+      </div>
+
     </section>
   </div>
 
@@ -470,6 +561,54 @@
         <hr class="settings-divider" style="border: 0; border-top: 1px solid rgba(255, 255, 255, 0.05); margin: 4px 0;">
 
         <div class="settings-section">
+          <label class="checkbox-container">
+            <input type="checkbox" id="shodan-enable">
+            <span data-i18n="enableShodan">Ativar Shodan</span>
+          </label>
+          <div class="settings-group" id="shodan-config-group">
+            <label for="shodan-api-keys" data-i18n="shodanKeys">Chaves Shodan</label>
+            <textarea id="shodan-api-keys" class="secret-field" autocomplete="off" spellcheck="false" rows="3"></textarea>
+            <span class="settings-help"><span data-i18n="keyHelp">Use só chaves suas.</span></span>
+          </div>
+        </div>
+        <hr class="settings-divider" style="border: 0; border-top: 1px solid rgba(255, 255, 255, 0.05); margin: 4px 0;">
+        <div class="settings-section">
+          <label class="checkbox-container">
+            <input type="checkbox" id="greynoise-enable">
+            <span data-i18n="enableGreyNoise">Ativar GreyNoise</span>
+          </label>
+          <div class="settings-group" id="greynoise-config-group">
+            <label for="greynoise-api-keys" data-i18n="greynoiseKeys">Chaves GreyNoise</label>
+            <textarea id="greynoise-api-keys" class="secret-field" autocomplete="off" spellcheck="false" rows="3"></textarea>
+            <span class="settings-help"><span data-i18n="keyHelp">Use só chaves suas.</span></span>
+          </div>
+        </div>
+        <hr class="settings-divider" style="border: 0; border-top: 1px solid rgba(255, 255, 255, 0.05); margin: 4px 0;">
+        <div class="settings-section">
+          <label class="checkbox-container">
+            <input type="checkbox" id="otx-enable">
+            <span data-i18n="enableOtx">Ativar OTX</span>
+          </label>
+          <div class="settings-group" id="otx-config-group">
+            <label for="otx-api-keys" data-i18n="otxKeys">Chaves OTX</label>
+            <textarea id="otx-api-keys" class="secret-field" autocomplete="off" spellcheck="false" rows="3"></textarea>
+            <span class="settings-help"><span data-i18n="keyHelp">Use só chaves suas.</span></span>
+          </div>
+        </div>
+        <hr class="settings-divider" style="border: 0; border-top: 1px solid rgba(255, 255, 255, 0.05); margin: 4px 0;">
+        <div class="settings-section">
+          <label class="checkbox-container">
+            <input type="checkbox" id="abusech-enable">
+            <span data-i18n="enableAbuseCh">Ativar abuse.ch</span>
+          </label>
+          <div class="settings-group" id="abusech-config-group">
+            <label for="abusech-api-keys" data-i18n="abusechKeys">Chaves abuse.ch</label>
+            <textarea id="abusech-api-keys" class="secret-field" autocomplete="off" spellcheck="false" rows="3"></textarea>
+            <span class="settings-help"><span data-i18n="keyHelp">Use só chaves suas.</span></span>
+          </div>
+        </div>
+        <hr class="settings-divider" style="border: 0; border-top: 1px solid rgba(255, 255, 255, 0.05); margin: 4px 0;">
+        <div class="settings-section">
           <div class="settings-group">
             <label for="language-select" style="display: block; margin-bottom: 6px;" data-i18n="language">Idioma da interface</label>
             <select id="language-select" class="custom-select">
@@ -482,6 +621,45 @@
 
         <hr class="settings-divider" style="border: 0; border-top: 1px solid rgba(255, 255, 255, 0.05); margin: 4px 0;">
 
+        <div class="settings-section">
+          <div class="settings-group">
+            <label for="theme-select" style="display: block; margin-bottom: 6px;" data-i18n="themeWord">Tema</label>
+            <select id="theme-select" class="custom-select">
+              <option value="dark" data-i18n="themeDark">Escuro</option>
+              <option value="light" data-i18n="themeLight">Claro</option>
+              <option value="auto" data-i18n="themeAuto">Automático (sistema)</option>
+            </select>
+            <span class="settings-help"><strong data-i18n="shortcutsTitle">Atalhos de teclado</strong><br><span data-i18n="shortcutsHelp">Alt+F foca o valor · Alt+S configurações · Alt+H histórico · Alt+1…9,0 copia o card visível nessa posição.</span></span>
+          </div>
+        </div>
+
+        <hr class="settings-divider" style="border: 0; border-top: 1px solid rgba(255, 255, 255, 0.05); margin: 4px 0;">
+
+        <hr class="settings-divider" style="border: 0; border-top: 1px solid rgba(255, 255, 255, 0.05); margin: 4px 0;">
+        <div class="settings-section">
+          <div class="settings-group">
+            <label style="display: block; margin-bottom: 6px;" data-i18n="siemUrls">URLs dos seus consoles SIEM (abrir query)</label>
+            <span class="settings-help"><span data-i18n="siemUrlsHelp">Opcional. Use {query} onde a query codificada deve entrar.</span></span>
+            <label for="siem-url-wazuh">Wazuh</label>
+            <input type="url" id="siem-url-wazuh" class="custom-select" autocomplete="off" spellcheck="false" placeholder="https://console.exemplo/busca?q={query}">
+            <label for="siem-url-splunk">Splunk</label>
+            <input type="url" id="siem-url-splunk" class="custom-select" autocomplete="off" spellcheck="false" placeholder="https://console.exemplo/busca?q={query}">
+            <label for="siem-url-sentinel">Sentinel</label>
+            <input type="url" id="siem-url-sentinel" class="custom-select" autocomplete="off" spellcheck="false" placeholder="https://console.exemplo/busca?q={query}">
+            <label for="siem-url-qradar">QRadar</label>
+            <input type="url" id="siem-url-qradar" class="custom-select" autocomplete="off" spellcheck="false" placeholder="https://console.exemplo/busca?q={query}">
+            <label for="siem-url-elastic">Elastic</label>
+            <input type="url" id="siem-url-elastic" class="custom-select" autocomplete="off" spellcheck="false" placeholder="https://console.exemplo/busca?q={query}">
+            <label for="siem-url-chronicle">Chronicle</label>
+            <input type="url" id="siem-url-chronicle" class="custom-select" autocomplete="off" spellcheck="false" placeholder="https://console.exemplo/busca?q={query}">
+            <label for="siem-url-logscale">LogScale</label>
+            <input type="url" id="siem-url-logscale" class="custom-select" autocomplete="off" spellcheck="false" placeholder="https://console.exemplo/busca?q={query}">
+            <label for="siem-url-crowdstrike">CrowdStrike</label>
+            <input type="url" id="siem-url-crowdstrike" class="custom-select" autocomplete="off" spellcheck="false" placeholder="https://console.exemplo/busca?q={query}">
+            <label for="siem-url-defender">Defender AH</label>
+            <input type="url" id="siem-url-defender" class="custom-select" autocomplete="off" spellcheck="false" placeholder="https://console.exemplo/busca?q={query}">
+          </div>
+        </div>
         <hr class="settings-divider" style="border: 0; border-top: 1px solid rgba(255, 255, 255, 0.05); margin: 4px 0;">
         <div class="settings-section">
           <label class="checkbox-container">

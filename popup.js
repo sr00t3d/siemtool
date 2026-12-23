@@ -154,7 +154,7 @@ function normalizeIpwhois(json) {
 const I18N = {
   pt: {
     showSiems: 'Exibir SIEMs', copyAll: 'Copiar Todas', exclude: 'Excluir (NOT)',
-    schemaNote: 'Templates assumem schema comum (Wazuh 4.x + Sysmon, Defender/Sentinel, CIM do Splunk, QRadar padrão, ECS do Elastic, UDM do Chronicle, LogScale estilo ECS). Confira o campo no seu ambiente.',
+    schemaNote: 'Templates assumem schema comum (Wazuh 4.x + Sysmon, Defender/Sentinel, CIM do Splunk, QRadar padrão, ECS do Elastic, UDM do Chronicle, LogScale estilo ECS, Falcon CQL, Defender Advanced Hunting tabelas Device*). Confira o campo no seu ambiente.',
     searchField: 'Campo de Busca', period: 'Período', noLimit: 'Sem Limite',
     last24h: 'Últimas 24h', last7d: 'Últimos 7 dias', last30d: 'Últimos 30 dias',
     searchValue: 'Valor de Pesquisa',
@@ -407,7 +407,7 @@ const I18N = {
     exportSettings: 'Exportar configurações',
     exportSettingsWithKeys: 'Exportar com chaves de API',
     importSettings: 'Importar configurações',
-    configBackupHelp: 'O arquivo de configurações não inclui histórico nem cache. Exportar com chaves grava segredos no arquivo: guarde-o em local seguro.',
+    configBackupHelp: 'O arquivo de configurações inclui favoritos e tema, mas não histórico nem cache. Exportar com chaves grava segredos no arquivo: guarde-o em local seguro.',
     exportKeysConfirm: 'ATENÇÃO: o arquivo conterá suas chaves de API em texto puro (segredos). Qualquer pessoa com o arquivo poderá usá-las. Exportar mesmo assim?',
     settingsExported: 'Configurações exportadas.',
     settingsExportedWithKeys: 'Configurações exportadas COM chaves de API. Guarde o arquivo em local seguro.',
@@ -417,7 +417,7 @@ const I18N = {
     importInvalid: 'Arquivo de configurações inválido: nada foi alterado.',
     importFailed: 'Não foi possível importar: nada foi alterado.',
     introStep1Title: 'Traduza entre SIEMs',
-    introStep1Body: 'Cole um indicador — IP, domínio, hash, usuário, processo — e copie a query pronta para Wazuh, Splunk, Sentinel, QRadar, Elastic, Chronicle e LogScale.',
+    introStep1Body: 'Cole um indicador — IP, domínio, hash, usuário, processo — e copie a query pronta para nove destinos SIEM/EDR e Sigma.',
     introStep2Title: 'Extraia IOCs da página',
     introStep2Body: 'Numa página de alerta ou relatório, clique em Extrair IOCs da página para listar IPs, domínios, URLs e hashes. Depois, Consultar todos traz o veredito de cada um.',
     introStep3Title: 'Reputação e chaves',
@@ -425,11 +425,51 @@ const I18N = {
     introSkip: 'Pular', introNext: 'Próximo', introFinish: 'Concluir',
     introClose: 'Fechar introdução',
     showIntroAgain: 'Ver introdução novamente',
+    enableShodan: 'Ativar consulta ao Shodan', shodanKeys: 'Chaves de API do Shodan (uma por linha)',
+    enableGreyNoise: 'Ativar consulta ao GreyNoise', greynoiseKeys: 'Chaves de API do GreyNoise (uma por linha)',
+    enableOtx: 'Ativar consulta ao AlienVault OTX', otxKeys: 'Chaves de API do AlienVault OTX (uma por linha)',
+    enableAbuseCh: 'Ativar URLhaus e ThreatFox (abuse.ch)', abusechKeys: 'Chaves abuse.ch p/ URLhaus/ThreatFox (uma por linha; mesma Auth-Key do MalwareBazaar)',
+    disabledShodan: 'O Shodan está desativado ou sem chave de API configurada.',
+    disabledGreyNoise: 'O GreyNoise está desativado ou sem chave de API configurada.',
+    disabledOtx: 'O AlienVault OTX está desativado ou sem chave de API configurada.',
+    disabledAbuseCh: 'URLhaus/ThreatFox desativados ou sem chave abuse.ch configurada.',
+    openInSiem: 'Abrir', siemUrls: 'URLs dos seus consoles SIEM (abrir query)',
+    siemUrlsHelp: 'Opcional, uma por SIEM. Use {query} onde a query codificada deve entrar; sem {query}, ela vai como parâmetro q=. A query só é enviada ao endereço que você configurar, ao clicar em Abrir no card.',
+    sigmaNote: 'Regra Sigma gerada localmente a partir do campo e valor atuais. Confira logsource e campo no seu ambiente antes de usar.',
+    lolbasKnown: 'Binário Windows conhecido por abuso (LOLBAS/LOLDrivers)',
+    lolbasRef: 'Referência', iocCve: 'CVEs',
+    cveChecking: 'Consultando {name}...', cveNotFound: 'CVE não encontrada nas fontes consultadas (OSV/NVD).',
+    cveSeverity: 'Severidade', cveSummary: 'Resumo',
+    batchDetailCve: 'CVE: clique no item para consultar OSV/NVD (não entra na reputação)',
+    batchDetailShodanVulns: '{n} vulnerabilidade(s) conhecida(s) no host',
+    batchDetailGreyNoise: 'classificação GreyNoise: {classification}',
+    batchDetailOtx: '{n} pulse(s) no OTX',
+    batchDetailUrlhaus: '{n} URL(s) maliciosa(s) no URLhaus',
+    batchDetailThreatFox: 'IOC conhecido no ThreatFox ({threat})',
+    portsWord: 'Portas abertas', organizationWord: 'Organização',
+    vulnerabilitiesWord: 'Vulnerabilidades', classificationWord: 'Classificação',
+    pulsesWord: 'Pulses', urlsFoundWord: 'URLs encontradas',
+    threatTypeWord: 'Tipo de ameaça', malwareWord: 'Malware',
+    confidenceWord: 'Confiança', hostnamesWord: 'Hostnames',
+    benignWord: 'Benigno', noiseWord: 'Ruído de scanner conhecido',
+    batchQueries: 'Gerar queries do lote',
+    batchQueriesDone: 'Queries do lote geradas nos cards ({n} IOCs). Card oculto? Ative em Exibir SIEMs.',
+    batchQueriesTruncated: ' Teto de {limit}: {skipped} IOC(s) ficaram de fora.',
+    batchQueriesCve: ' {n} CVE(s) fora da query (clique na CVE para consultar).',
+    batchQueriesNone: 'Nenhum IOC aproveitável para query nesta lista.',
+    favoritesWord: 'Favoritos', favPin: 'Fixar nos favoritos', favUnpin: 'Desafixar favorito',
+    favRemove: 'Remover favorito', favRename: 'Renomear favorito',
+    favNamePrompt: 'Nome do favorito:', favEmpty: 'Nenhum favorito ainda. Fixe uma busca do histórico com a estrela.',
+    themeWord: 'Tema', themeDark: 'Escuro', themeLight: 'Claro', themeAuto: 'Automático (sistema)',
+    shortcutsTitle: 'Atalhos de teclado',
+    shortcutsHelp: 'Alt+F foca o valor · Alt+S configurações · Alt+H histórico · Alt+1…9,0 copia o card visível nessa posição. Fora de campos de texto, / também foca o valor.',
+    reportNotFound: 'Não encontrado nesta fonte.', nameWord: 'Nome',
+    cveWord: 'CVE',
     fields: { source_ip: 'IP de Origem', destination_ip: 'IP de Destino', user_name: 'Nome de Usuário', process_name: 'Nome do Processo', file_hash: 'Hash de Arquivo', domain_name: 'Domínio / URL', event_id: 'ID do Evento', command_line: 'Linha de Comando' }
   },
   en: {
     showSiems: 'Show SIEMs', copyAll: 'Copy All', exclude: 'Exclude (NOT)',
-    schemaNote: 'Templates assume each platform\'s common schema (Wazuh 4.x + Sysmon, Defender/Sentinel, Splunk CIM, standard QRadar, Elastic ECS, Chronicle UDM, LogScale ECS-like). Verify the field in your environment.',
+    schemaNote: 'Templates assume each platform\'s common schema (Wazuh 4.x + Sysmon, Defender/Sentinel, Splunk CIM, standard QRadar, Elastic ECS, Chronicle UDM, LogScale ECS-like, Falcon CQL, Defender Advanced Hunting Device* tables). Verify the field in your environment.',
     searchField: 'Search Field', period: 'Time Range', noLimit: 'No Limit',
     last24h: 'Last 24h', last7d: 'Last 7 days', last30d: 'Last 30 days',
     searchValue: 'Search Value',
@@ -682,7 +722,7 @@ const I18N = {
     exportSettings: 'Export settings',
     exportSettingsWithKeys: 'Export with API keys',
     importSettings: 'Import settings',
-    configBackupHelp: 'The settings file never includes history or cache. Exporting with keys writes secrets to the file: keep it somewhere safe.',
+    configBackupHelp: 'The settings file includes favorites and theme, but never history or cache. Exporting with keys writes secrets to the file: keep it somewhere safe.',
     exportKeysConfirm: 'WARNING: the file will contain your API keys in plain text (secrets). Anyone with the file can use them. Export anyway?',
     settingsExported: 'Settings exported.',
     settingsExportedWithKeys: 'Settings exported WITH API keys. Keep the file somewhere safe.',
@@ -692,7 +732,7 @@ const I18N = {
     importInvalid: 'Invalid settings file: nothing was changed.',
     importFailed: 'Could not import: nothing was changed.',
     introStep1Title: 'Translate between SIEMs',
-    introStep1Body: 'Paste an indicator — IP, domain, hash, user, process — and copy the ready-made query for Wazuh, Splunk, Sentinel, QRadar, Elastic, Chronicle and LogScale.',
+    introStep1Body: 'Paste an indicator — IP, domain, hash, user, process — and copy the ready-made query for nine SIEM/EDR targets and Sigma.',
     introStep2Title: 'Extract IOCs from the page',
     introStep2Body: 'On an alert or report page, click Extract IOCs from page to list IPs, domains, URLs and hashes. Then Check all brings back a verdict for each one.',
     introStep3Title: 'Reputation and keys',
@@ -700,6 +740,46 @@ const I18N = {
     introSkip: 'Skip', introNext: 'Next', introFinish: 'Done',
     introClose: 'Close intro',
     showIntroAgain: 'Show intro again',
+    enableShodan: 'Enable Shodan checks', shodanKeys: 'Shodan API keys (one per line)',
+    enableGreyNoise: 'Enable GreyNoise checks', greynoiseKeys: 'GreyNoise API keys (one per line)',
+    enableOtx: 'Enable AlienVault OTX checks', otxKeys: 'AlienVault OTX API keys (one per line)',
+    enableAbuseCh: 'Enable URLhaus and ThreatFox (abuse.ch)', abusechKeys: 'abuse.ch keys for URLhaus/ThreatFox (one per line; same Auth-Key as MalwareBazaar)',
+    disabledShodan: 'Shodan is disabled or has no API key configured.',
+    disabledGreyNoise: 'GreyNoise is disabled or has no API key configured.',
+    disabledOtx: 'AlienVault OTX is disabled or has no API key configured.',
+    disabledAbuseCh: 'URLhaus/ThreatFox disabled or no abuse.ch key configured.',
+    openInSiem: 'Open', siemUrls: 'Your SIEM console URLs (open query)',
+    siemUrlsHelp: 'Optional, one per SIEM. Use {query} where the encoded query goes; without {query} it is sent as the q= parameter. The query is only sent to the address you configure, when you click Open on the card.',
+    sigmaNote: 'Sigma rule generated locally from the current field and value. Verify logsource and field in your environment before using it.',
+    lolbasKnown: 'Windows binary known for abuse (LOLBAS/LOLDrivers)',
+    lolbasRef: 'Reference', iocCve: 'CVEs',
+    cveChecking: 'Checking {name}...', cveNotFound: 'CVE not found in the sources checked (OSV/NVD).',
+    cveSeverity: 'Severity', cveSummary: 'Summary',
+    batchDetailCve: 'CVE: click the item to check OSV/NVD (not part of reputation)',
+    batchDetailShodanVulns: '{n} known vulnerabilit(y/ies) on the host',
+    batchDetailGreyNoise: 'GreyNoise classification: {classification}',
+    batchDetailOtx: '{n} pulse(s) in OTX',
+    batchDetailUrlhaus: '{n} malicious URL(s) in URLhaus',
+    batchDetailThreatFox: 'Known IOC in ThreatFox ({threat})',
+    portsWord: 'Open ports', organizationWord: 'Organization',
+    vulnerabilitiesWord: 'Vulnerabilities', classificationWord: 'Classification',
+    pulsesWord: 'Pulses', urlsFoundWord: 'URLs found',
+    threatTypeWord: 'Threat type', malwareWord: 'Malware',
+    confidenceWord: 'Confidence', hostnamesWord: 'Hostnames',
+    benignWord: 'Benign', noiseWord: 'Known scanner noise',
+    batchQueries: 'Generate batch queries',
+    batchQueriesDone: 'Batch queries generated in the cards ({n} IOCs). Hidden card? Enable it under Show SIEMs.',
+    batchQueriesTruncated: ' Cap of {limit}: {skipped} IOC(s) were left out.',
+    batchQueriesCve: ' {n} CVE(s) left out of the query (click the CVE to check it).',
+    batchQueriesNone: 'No IOCs usable for a query in this list.',
+    favoritesWord: 'Favorites', favPin: 'Pin to favorites', favUnpin: 'Unpin favorite',
+    favRemove: 'Remove favorite', favRename: 'Rename favorite',
+    favNamePrompt: 'Favorite name:', favEmpty: 'No favorites yet. Pin a history search with the star.',
+    themeWord: 'Theme', themeDark: 'Dark', themeLight: 'Light', themeAuto: 'Automatic (system)',
+    shortcutsTitle: 'Keyboard shortcuts',
+    shortcutsHelp: 'Alt+F focuses the value · Alt+S settings · Alt+H history · Alt+1…9,0 copies the visible card in that position. Outside text fields, / also focuses the value.',
+    reportNotFound: 'Not found in this source.', nameWord: 'Name',
+    cveWord: 'CVE',
     fields: { source_ip: 'Source IP', destination_ip: 'Destination IP', user_name: 'User Name', process_name: 'Process Name', file_hash: 'File Hash', domain_name: 'Domain / URL', event_id: 'Event ID', command_line: 'Command Line' }
   }
 };
@@ -751,7 +831,9 @@ const dictionary = {
         "qradar_aql": "SELECT * FROM events WHERE sourceip = '{value}'",
         "elastic_kql": "source.ip: \"{value}\"",
         "chronicle_yaral": "$e.principal.ip = \"{value}\"",
-        "logscale": "source.ip=\"{value}\""
+        "logscale": "source.ip=\"{value}\"",
+        "crowdstrike_cql": "LocalAddressIP4=\"{value}\"",
+        "defender_kql": "DeviceNetworkEvents | where LocalIP == \"{value}\""
       }
     },
     "destination_ip": {
@@ -765,7 +847,9 @@ const dictionary = {
         "qradar_aql": "SELECT * FROM events WHERE destinationip = '{value}'",
         "elastic_kql": "destination.ip: \"{value}\"",
         "chronicle_yaral": "$e.target.ip = \"{value}\"",
-        "logscale": "destination.ip=\"{value}\""
+        "logscale": "destination.ip=\"{value}\"",
+        "crowdstrike_cql": "RemoteAddressIP4=\"{value}\"",
+        "defender_kql": "DeviceNetworkEvents | where RemoteIP == \"{value}\""
       }
     },
     "user_name": {
@@ -779,7 +863,9 @@ const dictionary = {
         "qradar_aql": "SELECT * FROM events WHERE username = '{value}'",
         "elastic_kql": "user.name: \"{value}\"",
         "chronicle_yaral": "$e.principal.user.userid = \"{value}\"",
-        "logscale": "user.name=\"{value}\""
+        "logscale": "user.name=\"{value}\"",
+        "crowdstrike_cql": "UserName=\"{value}\"",
+        "defender_kql": "DeviceLogonEvents | where AccountName == \"{value}\""
       }
     },
     "process_name": {
@@ -793,7 +879,9 @@ const dictionary = {
         "qradar_aql": "SELECT * FROM events WHERE UTF8(payload) ILIKE '%{value}%'",
         "elastic_kql": "process.name: \"{value}\"",
         "chronicle_yaral": "$e.principal.process.file.names = \"{value}\"",
-        "logscale": "process.name=\"{value}\""
+        "logscale": "process.name=\"{value}\"",
+        "crowdstrike_cql": "FileName=\"{value}\"",
+        "defender_kql": "DeviceProcessEvents | where FileName == \"{value}\""
       }
     },
     "event_id": {
@@ -807,7 +895,9 @@ const dictionary = {
         "qradar_aql": "SELECT * FROM events WHERE UTF8(payload) ILIKE '%{value}%'",
         "elastic_kql": "event.code: \"{value}\"",
         "chronicle_yaral": "$e.metadata.product_event_type = \"{value}\"",
-        "logscale": "event.code=\"{value}\""
+        "logscale": "event.code=\"{value}\"",
+        "crowdstrike_cql": "EventID=\"{value}\"",
+        "defender_kql": "DeviceEvents | where AdditionalFields has \"{value}\""
       }
     },
     "file_hash": {
@@ -821,7 +911,9 @@ const dictionary = {
         "qradar_aql": "SELECT * FROM events WHERE UTF8(payload) ILIKE '%{value}%'",
         "elastic_kql": "file.hash.*: \"{value}\"",
         "chronicle_yaral": "($e.principal.process.file.sha256 = \"{value}\" or $e.principal.process.file.sha1 = \"{value}\" or $e.principal.process.file.md5 = \"{value}\")",
-        "logscale": "file.hash.sha256=\"{value}\""
+        "logscale": "file.hash.sha256=\"{value}\"",
+        "crowdstrike_cql": "(SHA256HashData=\"{value}\" OR SHA1HashData=\"{value}\" OR MD5HashData=\"{value}\")",
+        "defender_kql": "DeviceFileEvents | where SHA256 == \"{value}\" or SHA1 == \"{value}\" or MD5 == \"{value}\""
       }
     },
     "domain_name": {
@@ -835,7 +927,9 @@ const dictionary = {
         "qradar_aql": "SELECT * FROM events WHERE UTF8(payload) ILIKE '%{value}%'",
         "elastic_kql": "(dns.question.name: \"{value}\" or url.domain: \"{value}\")",
         "chronicle_yaral": "$e.network.dns.questions.name = \"{value}\"",
-        "logscale": "dns.question.name=\"{value}\""
+        "logscale": "dns.question.name=\"{value}\"",
+        "crowdstrike_cql": "DomainName=\"{value}\"",
+        "defender_kql": "DeviceNetworkEvents | where RemoteUrl has \"{value}\""
       }
     },
     "command_line": {
@@ -849,7 +943,9 @@ const dictionary = {
         "qradar_aql": "SELECT * FROM events WHERE UTF8(payload) ILIKE '%{value}%'",
         "elastic_kql": "process.command_line: \"{value}\"",
         "chronicle_yaral": "$e.principal.process.command_line = \"{value}\"",
-        "logscale": "process.command_line=\"{value}\""
+        "logscale": "process.command_line=\"{value}\"",
+        "crowdstrike_cql": "CommandLine=\"{value}\"",
+        "defender_kql": "DeviceProcessEvents | where ProcessCommandLine has \"{value}\""
       }
     }
   }
@@ -862,7 +958,7 @@ function applyWildcardConversion(siem, template, cleanValue) {
   let finalValue = cleanValue;
 
   if (hasWildcard) {
-    if (siem === 'sentinel_kql') {
+    if (siem === 'sentinel_kql' || siem === 'defender_kql') {
       result = result.replace(/==/g, 'like').replace(/\bhas\b/g, 'like');
       // Wrap in quotes if not already quoted in template
       if (!result.includes('"{value}"') && !result.includes('\'{value}\'')) {
@@ -909,6 +1005,9 @@ function applyTimeRange(siem, query, timeValue) {
   } else if (siem === 'sentinel_kql') {
     const period = timeValue === '24h' ? '24h' : (timeValue === '7d' ? '7d' : '30d');
     return `${query} | where TimeGenerated > ago(${period})`;
+  } else if (siem === 'defender_kql') {
+    const period = timeValue === '24h' ? '24h' : (timeValue === '7d' ? '7d' : '30d');
+    return `${query} | where Timestamp > ago(${period})`;
   } else if (siem === 'qradar_aql') {
     const label = timeValue === '24h' ? '24 HOURS' : (timeValue === '7d' ? '7 DAYS' : '30 DAYS');
     return `${query} LAST ${label}`;
@@ -916,7 +1015,7 @@ function applyTimeRange(siem, query, timeValue) {
     const period = timeValue === '24h' ? '24h' : (timeValue === '7d' ? '7d' : '30d');
     return `${query} and @timestamp >= now-${period}`;
   }
-  // chronicle_yaral e logscale: o periodo e o range da propria interface de busca
+  // chronicle_yaral, logscale e crowdstrike_cql: o periodo e o range da propria interface de busca
   return query;
 }
 
@@ -930,7 +1029,7 @@ function applyNegation(siem, query) {
       negated = negated.replace(/,/g, ';');
     }
     return negated;
-  } else if (siem === 'sentinel_kql') {
+  } else if (siem === 'sentinel_kql' || siem === 'defender_kql') {
     if (query.includes(' | where ')) {
       return query.replace(' | where ', ' | where not(') + ')';
     }
@@ -961,7 +1060,7 @@ function generateQueries(fieldName, rawValue, timeRange, isNegation) {
     if (template.startsWith('WQL filtra')) { outputs[siem] = template; continue; }
     // Determine the logical OR operator
     let orOperator = ' OR ';
-    if (siem === 'sentinel_kql') {
+    if (siem === 'sentinel_kql' || siem === 'defender_kql') {
       orOperator = ' or ';
     } else if (siem === 'wazuh_api_wql') {
       orOperator = ',';
@@ -1140,7 +1239,7 @@ function isValidIpv6(value) {
 // entram na lista ja na forma real. Retorna grupos por tipo, total sem
 // truncar e se a lista foi truncada no limite.
 function extractIocs(text, limit = 200) {
-  const groups = { ipv4: [], ipv6: [], domain: [], url: [], hash: [], email: [] };
+  const groups = { ipv4: [], ipv6: [], domain: [], url: [], hash: [], email: [], cve: [] };
   if (typeof text !== 'string' || !text) return { groups, total: 0, truncated: false };
   let work = text
     .replace(/hxxps?:\/\//gi, (m) => (m.toLowerCase().startsWith('hxxps') ? 'https://' : 'http://'))
@@ -1174,6 +1273,11 @@ function extractIocs(text, limit = 200) {
     if (isValidDomain(domain) && !IOC_FILE_EXTENSIONS.has(domain.split('.').pop())) {
       add('email', match.slice(0, at) + '@' + domain, offset);
     }
+    return blank(match);
+  });
+  // CVEs: CVE-AAAA-NNNN(+), normalizado em maiusculas
+  work = work.replace(/\bCVE-\d{4}-\d{4,}\b/gi, (match, offset) => {
+    add('cve', match.toUpperCase(), offset);
     return blank(match);
   });
   // Hashes MD5/SHA-1/SHA-256 com fronteira: hex maior nao casa parcial
@@ -1288,7 +1392,8 @@ async function getOrFetchPublicIp() {
 // ---- Lote 5: cache de reputacao + exportar/importar configuracoes (nucleo puro) ----
 const REP_CACHE_TTL_MS = 6 * 60 * 60 * 1000;
 const REP_CACHE_MAX_ENTRIES = 50;
-const CONFIG_SIEMS = ['wazuh', 'splunk', 'sentinel', 'qradar', 'elastic', 'chronicle', 'logscale'];
+const CONFIG_SIEMS = ['wazuh', 'splunk', 'sentinel', 'qradar', 'elastic', 'chronicle', 'logscale', 'crowdstrike', 'defender'];
+const CARD_KEYS = [...CONFIG_SIEMS, 'sigma']; // cards com checkbox de visibilidade (Sigma nao e console)
 
 function repCacheKey(type, indicator) {
   return type + ':' + String(indicator || '').trim().toLowerCase();
@@ -1343,7 +1448,7 @@ function validateConfigImport(obj) {
     if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
     const out = {};
     for (const [k, v] of Object.entries(value)) {
-      if (!CONFIG_SIEMS.includes(k)) continue;
+      if (!CARD_KEYS.includes(k)) continue;
       if (typeof v !== 'boolean') return null;
       out[k] = v;
     }
@@ -1361,7 +1466,7 @@ function validateConfigImport(obj) {
     if (!['none', '24h', '7d', '30d'].includes(s.timeRange)) return invalid;
     settings.timeRange = s.timeRange;
   }
-  for (const key of ['excludeMode', 'vtEnabled', 'mbEnabled', 'abuseipdbEnabled']) {
+  for (const key of ['excludeMode', 'vtEnabled', 'mbEnabled', 'abuseipdbEnabled', 'shodanEnabled', 'greynoiseEnabled', 'otxEnabled', 'abusechEnabled']) {
     if (s[key] !== undefined) {
       if (typeof s[key] !== 'boolean') return invalid;
       settings[key] = s[key];
@@ -1374,11 +1479,31 @@ function validateConfigImport(obj) {
       settings[key] = parsed;
     }
   }
+  if (s.uiTheme !== undefined) {
+    if (!['auto', 'dark', 'light'].includes(s.uiTheme)) return invalid;
+    settings.uiTheme = s.uiTheme;
+  }
+  if (s.favorites !== undefined) {
+    const favs = sanitizeFavorites(s.favorites);
+    if (favs === null) return invalid;
+    settings.favorites = favs;
+  }
+  if (s.siemOpenUrls !== undefined) {
+    if (!s.siemOpenUrls || typeof s.siemOpenUrls !== 'object' || Array.isArray(s.siemOpenUrls)) return invalid;
+    const urls = {};
+    for (const [k, v] of Object.entries(s.siemOpenUrls)) {
+      if (!CONFIG_SIEMS.includes(k)) continue;
+      if (typeof v !== 'string' || v.length > 2048) return invalid;
+      if (v && !/^https?:\/\//i.test(v)) return invalid;
+      urls[k] = v;
+    }
+    settings.siemOpenUrls = urls;
+  }
   let apiKeys = null;
   if (obj.apiKeys !== undefined) {
     if (!obj.apiKeys || typeof obj.apiKeys !== 'object' || Array.isArray(obj.apiKeys)) return invalid;
     apiKeys = {};
-    for (const key of ['vt', 'mb', 'abuseipdb']) {
+    for (const key of ['vt', 'mb', 'abuseipdb', 'shodan', 'greynoise', 'otx', 'abusech']) {
       const value = obj.apiKeys[key];
       if (value === undefined) continue;
       if (!Array.isArray(value) || value.length > 20) return invalid;
@@ -1403,10 +1528,10 @@ function validateConfigImport(obj) {
 // Unico mapeamento novo, documentado: amostra presente no ThreatMiner (que
 // nao tem selo de veredito proprio) conta como suspeito, nunca como limpo.
 const IOC_BATCH_LIMIT = 25;
-const IOC_GROUP_ORDER = ['ipv4', 'ipv6', 'domain', 'url', 'hash', 'email'];
+const IOC_GROUP_ORDER = ['ipv4', 'ipv6', 'domain', 'url', 'hash', 'email', 'cve'];
 const IOC_LABEL_KEY_BY_TYPE = {
   ipv4: 'iocIpv4', ipv6: 'iocIpv6', domain: 'iocDomain',
-  url: 'iocUrl', hash: 'iocHash', email: 'iocEmail'
+  url: 'iocUrl', hash: 'iocHash', email: 'iocEmail', cve: 'iocCve'
 };
 
 // IOC extraido -> alvo de reputacao. URL consulta o host; e-mail nao tem
@@ -1482,7 +1607,7 @@ function initialBatchResults(plan) {
   const results = {};
   for (const item of plan.items) {
     if (item.action === 'no-source') {
-      results[item.key] = { level: 'no-source', source: null, detailKey: 'batchDetailNoSource', detailParams: {}, partial: false, rateLimited: false, fromCache: false };
+      results[item.key] = { level: 'no-source', source: null, detailKey: item.type === 'cve' ? 'batchDetailCve' : 'batchDetailNoSource', detailParams: {}, partial: false, rateLimited: false, fromCache: false };
     } else if (item.action === 'skipped-limit') {
       results[item.key] = { level: 'not-checked', source: null, detailKey: 'batchReasonLimit', detailParams: { limit: plan.limit }, partial: false, rateLimited: false, fromCache: false, reason: 'limit' };
     }
@@ -1510,7 +1635,9 @@ function markBatchRemaining(plan, results, reason) {
 const BATCH_SOURCE_NAMES = {
   vt: 'VirusTotal', mb: 'MalwareBazaar', abuseipdb: 'AbuseIPDB',
   cymru: 'Team Cymru MHR', circl: 'CIRCL Hashlookup', threatminer: 'ThreatMiner',
-  ipgeo: 'FreeIPAPI/ipwho.is', whois: 'WHOIS/RDAP', urlscan: 'urlscan.io'
+  ipgeo: 'FreeIPAPI/ipwho.is', whois: 'WHOIS/RDAP', urlscan: 'urlscan.io',
+  shodan: 'Shodan', greynoise: 'GreyNoise', otx: 'AlienVault OTX',
+  urlhaus: 'URLhaus', threatfox: 'ThreatFox'
 };
 
 // Veredito-resumo de um indicador a partir dos relatorios das fontes.
@@ -1580,6 +1707,31 @@ function summarizeBatchVerdict(repType, reports = {}, sourceStates = {}, now = D
       Array.isArray(r.threatminer.results) && r.threatminer.results.length > 0) {
     signal('suspicious', 'ThreatMiner', 3, 'batchDetailThreatMiner', {});
   } else if (r.threatminer) cleanSources.push('ThreatMiner');
+
+  // Shodan: vulnerabilidade conhecida no host = suspeito; porta aberta
+  // sozinha nao e veredito nem prova de limpeza.
+  if (r.shodan && r.shodan.found && Array.isArray(r.shodan.vulns) && r.shodan.vulns.length > 0) {
+    signal('suspicious', 'Shodan', 6, 'batchDetailShodanVulns', { n: r.shodan.vulns.length });
+  }
+  // GreyNoise: malicious = malicioso; benign = fonte limpa; unknown = nada.
+  if (r.greynoise && r.greynoise.classification === 'malicious') {
+    signal('malicious', 'GreyNoise', 6, 'batchDetailGreyNoise', { classification: 'malicious' });
+  } else if (r.greynoise && r.greynoise.classification === 'benign') {
+    cleanSources.push('GreyNoise');
+  }
+  // OTX: pulse citando o indicador = suspeito; zero pulse = limpo nesta base.
+  if (r.otx && Number.isFinite(r.otx.pulseCount)) {
+    if (r.otx.pulseCount > 0) signal('suspicious', 'AlienVault OTX', 7, 'batchDetailOtx', { n: r.otx.pulseCount });
+    else cleanSources.push('AlienVault OTX');
+  }
+  // URLhaus: URL maliciosa hospedada/associada = malicioso; sem resultado = limpo.
+  if (r.urlhaus && r.urlhaus.found && r.urlhaus.urlCount > 0) {
+    signal('malicious', 'URLhaus', 7, 'batchDetailUrlhaus', { n: r.urlhaus.urlCount });
+  } else if (r.urlhaus && !r.urlhaus.found) cleanSources.push('URLhaus');
+  // ThreatFox: IOC conhecido = malicioso; nao encontrado = limpo nesta base.
+  if (r.threatfox && r.threatfox.found) {
+    signal('malicious', 'ThreatFox', 8, 'batchDetailThreatFox', { threat: r.threatfox.threatType || r.threatfox.malware || 'IOC' });
+  } else if (r.threatfox && !r.threatfox.found) cleanSources.push('ThreatFox');
 
   // Geolocalizacao: proxy/VPN/Tor = suspeito; sem proxy nao prova limpeza
   if (r.ipgeo && r.ipgeo.isProxy === true) {
@@ -1655,7 +1807,9 @@ const ONBOARDING_EXISTING_KEYS = [
   'queryHistory', 'uiLanguage', 'siemVisibility', 'cardCollapseStates',
   'defaultTab', 'timeRange', 'excludeMode', 'reputationCache',
   'cachedPublicIp', 'vtEnabled', 'vtApiKeys', 'mbEnabled', 'mbApiKeys',
-  'mbApiKey', 'abuseipdbEnabled', 'abuseipdbApiKeys', 'abuseipdbApiKey'
+  'mbApiKey', 'abuseipdbEnabled', 'abuseipdbApiKeys', 'abuseipdbApiKey',
+  'shodanEnabled', 'shodanApiKeys', 'greynoiseEnabled', 'greynoiseApiKeys',
+  'otxEnabled', 'otxApiKeys', 'abusechEnabled', 'abusechApiKeys', 'siemOpenUrls', 'uiTheme'
 ];
 function hasExistingInstallData(data) {
   if (!data || typeof data !== 'object') return false;
@@ -1679,6 +1833,490 @@ function clampOnboardingStep(step) {
   return Math.min(Math.max(n, 0), ONBOARDING_STEP_COUNT - 1);
 }
 
+
+// ---- 1.1.0: Sigma, LOLBAS local, fontes novas, CVE, abrir no SIEM (nucleo puro) ----
+// Escape YAML: sempre aspas simples dobrando a aspa interna; caracteres de
+// controle viram espaco (valor de busca nao e documento). Seguro para
+// qualquer valor, inclusive com dois-pontos, cerquilha ou quebra de linha.
+function yamlQuote(value) {
+  return "'" + String(value ?? '').replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/'/g, "''") + "'";
+}
+
+const SIGMA_FIELD_MAP = {
+  source_ip: { sigmaField: 'src_ip', logsource: ['category: network_connection'] },
+  destination_ip: { sigmaField: 'dst_ip', logsource: ['category: network_connection'] },
+  user_name: { sigmaField: 'TargetUserName', logsource: ['product: windows', 'service: security'] },
+  process_name: { sigmaField: 'Image|endswith', logsource: ['product: windows', 'category: process_creation'] },
+  file_hash: { sigmaField: 'Hashes|contains', logsource: ['product: windows', 'category: process_creation'] },
+  domain_name: { sigmaField: 'QueryName', logsource: ['category: dns_query'] },
+  event_id: { sigmaField: 'EventID', logsource: ['product: windows', 'service: security'] },
+  command_line: { sigmaField: 'CommandLine|contains', logsource: ['product: windows', 'category: process_creation'] }
+};
+
+// Regra Sigma a partir do campo+valor atuais. Periodo nao existe em Sigma
+// (e janela da busca, nao da regra): entra como comentario honesto, nao como
+// campo inventado. Sem tag ATT&CK inventada: so a generica de deteccao.
+function buildSigmaRule(fieldName, rawValue, timeRange, isNegation) {
+  const map = SIGMA_FIELD_MAP[fieldName];
+  if (!map) return null;
+  const values = fieldName === 'command_line'
+    ? [String(rawValue || '').trim()].filter(Boolean)
+    : String(rawValue || '').split(',').map(v => v.trim()).filter(Boolean);
+  if (!values.length) return null;
+  const label = (dictionary.fields[fieldName] && dictionary.fields[fieldName].label) || fieldName;
+  const lines = [
+    'title: ' + yamlQuote('SiemTool - ' + label + ': ' + values.join(', ')),
+    'status: experimental',
+    'description: ' + yamlQuote('Generated locally by SiemTool from a field/value search. Verify logsource and field names in your environment before use.'),
+    'logsource:'
+  ];
+  for (const ls of map.logsource) lines.push('  ' + ls);
+  lines.push('detection:');
+  lines.push('  selection:');
+  if (values.length === 1) {
+    lines.push('    ' + map.sigmaField + ': ' + yamlQuote(values[0]));
+  } else {
+    lines.push('    ' + map.sigmaField + ':');
+    for (const v of values) lines.push('      - ' + yamlQuote(v));
+  }
+  lines.push('  condition: ' + (isNegation ? 'not selection' : 'selection'));
+  if (timeRange && timeRange !== 'none') {
+    lines.push('# SiemTool search period: last ' + timeRange + ' (apply it as the search window; Sigma rules carry no time range)');
+  }
+  lines.push('level: medium');
+  return lines.join('\n');
+}
+
+// LOLBAS/LOLDrivers: base local enxuta, offline, sem rede. Descricao curta e
+// honesta do abuso conhecido; referencia oficial por binario.
+const LOLBAS_DB = [
+  ['rundll32.exe', 'Executa DLL/export arbitrário; proxy de execução e bypass de AppLocker.', 'Runs arbitrary DLL exports; execution proxy and AppLocker bypass.'],
+  ['regsvr32.exe', 'Registra/executa scriptlet remoto (Squiblydoo), bypass de AppLocker.', 'Registers/runs remote scriptlets (Squiblydoo), AppLocker bypass.'],
+  ['mshta.exe', 'Executa HTA/HTML com script, proxy de execução.', 'Runs HTA/HTML with script, execution proxy.'],
+  ['certutil.exe', 'Download de arquivo e encode/decode base64.', 'File download and base64 encode/decode.'],
+  ['bitsadmin.exe', 'Download/upload via BITS, persistência de job.', 'Download/upload via BITS, job persistence.'],
+  ['wmic.exe', 'Execução remota/local de processo e XSL remoto (legado).', 'Local/remote process execution and remote XSL (legacy).'],
+  ['powershell.exe', 'Shell/script completo; download e execução em memória.', 'Full shell/scripting; download and in-memory execution.'],
+  ['pwsh.exe', 'PowerShell Core: mesmo abuso do powershell.exe.', 'PowerShell Core: same abuse as powershell.exe.'],
+  ['cmd.exe', 'Shell de comandos; execução e redirecionamento.', 'Command shell; execution and redirection.'],
+  ['msbuild.exe', 'Compila/executa código inline em projeto XML, bypass de AppLocker.', 'Compiles/runs inline code in XML projects, AppLocker bypass.'],
+  ['installutil.exe', 'Executa código via instalador .NET, bypass de AppLocker.', 'Runs code via .NET installer, AppLocker bypass.'],
+  ['regasm.exe', 'Registra assembly .NET executando código, bypass de AppLocker.', 'Registers .NET assemblies running code, AppLocker bypass.'],
+  ['regsvcs.exe', 'Registra serviço .NET executando código, bypass de AppLocker.', 'Registers .NET services running code, AppLocker bypass.'],
+  ['forfiles.exe', 'Executa comando arbitrário via /c, proxy de execução.', 'Runs arbitrary commands via /c, execution proxy.'],
+  ['pcalua.exe', 'Assistente de compatibilidade que lança programa arbitrário.', 'Compatibility assistant that launches arbitrary programs.'],
+  ['mofcomp.exe', 'Compila MOF e pode executar código via WMI/persistência.', 'Compiles MOF and can run code via WMI/persistence.'],
+  ['presentationhost.exe', 'Executa XBAP/WPF arbitrário, proxy de execução.', 'Runs arbitrary XBAP/WPF, execution proxy.'],
+  ['odbcconf.exe', 'Carrega DLL via REGSVR, proxy de execução.', 'Loads DLLs via REGSVR, execution proxy.'],
+  ['xwizard.exe', 'Executa DLL via RunWizard, proxy de execução.', 'Runs DLLs via RunWizard, execution proxy.'],
+  ['cmstp.exe', 'Instala perfil de conexão e executa INF/scriptlet.', 'Installs connection profiles and runs INF/scriptlets.'],
+  ['msiexec.exe', 'Instala MSI local/remoto, proxy de execução.', 'Installs local/remote MSI, execution proxy.'],
+  ['msdt.exe', 'Diagnóstico que já foi abusado para execução (Follina).', 'Diagnostics tool abused for execution (Follina).'],
+  ['hh.exe', 'Ajuda HTML compilada (.chm) com script, proxy de execução.', 'Compiled HTML help (.chm) with script, execution proxy.'],
+  ['wscript.exe', 'Host de script (VBScript/JScript).', 'Script host (VBScript/JScript).'],
+  ['cscript.exe', 'Host de script em console (VBScript/JScript).', 'Console script host (VBScript/JScript).'],
+  ['msedge.exe', 'Navegador abusado p/ download e execução via argumentos.', 'Browser abused for download/execution via arguments.'],
+  ['curl.exe', 'Download/upload de arquivo embutido no Windows.', 'Built-in file download/upload on Windows.'],
+  ['esentutl.exe', 'Copia arquivo travado (ex.: NTDS.dit) via ESE.', 'Copies locked files (e.g. NTDS.dit) via ESE.'],
+  ['expand.exe', 'Expande CAB, pode esconder payload.', 'Expands CAB files, can hide payloads.'],
+  ['makecab.exe', 'Compacta arquivo em CAB (exfiltração/ocultação).', 'Packs files into CAB (exfiltration/hiding).'],
+  ['extrac32.exe', 'Extrai CAB, proxy de extração de payload.', 'Extracts CAB, payload extraction proxy.'],
+  ['findstr.exe', 'Busca em arquivo e download via /V em versões antigas.', 'File search; download trick in old versions.'],
+  ['ftp.exe', 'Transferência de arquivo e script via -s.', 'File transfer and scripting via -s.'],
+  ['finger.exe', 'Download de arquivo via protocolo Finger.', 'File download via the Finger protocol.'],
+  ['desktopimgdownldr.exe', 'Download de imagem/arquivo via tela de bloqueio.', 'Downloads image/file via lock screen mechanism.'],
+  ['replace.exe', 'Substitui arquivo do sistema, proxy de escrita.', 'Replaces system files, write proxy.'],
+  ['rpcping.exe', 'Teste RPC abusado para execução remota.', 'RPC test abused for remote execution.'],
+  ['runonce.exe', 'Executa comando uma vez (persistência RunOnce).', 'Runs a command once (RunOnce persistence).'],
+  ['scriptrunner.exe', 'Executa script via App-V, proxy de execução.', 'Runs scripts via App-V, execution proxy.'],
+  ['syncappvpublishingserver.exe', 'Executa script PowerShell via App-V.', 'Runs PowerShell scripts via App-V.'],
+  ['dnscmd.exe', 'Administra DNS; já abusado para carregar DLL no servidor DNS.', 'DNS admin; abused to load DLLs into the DNS server.'],
+  ['atbroker.exe', 'Broker de acessibilidade, proxy de execução.', 'Accessibility broker, execution proxy.'],
+  ['bginfo.exe', 'Executa VBScript via arquivo .bgi.', 'Runs VBScript via .bgi files.'],
+  ['mavinject.exe', 'Injeta DLL em processo (App-V).', 'Injects DLLs into processes (App-V).'],
+  ['reg.exe', 'Manipula registro: persistência e ocultação.', 'Registry manipulation: persistence and hiding.'],
+  ['schtasks.exe', 'Cria tarefa agendada: persistência e execução.', 'Creates scheduled tasks: persistence and execution.'],
+  ['sc.exe', 'Cria/inicia serviço: persistência e execução como SYSTEM.', 'Creates/starts services: persistence and SYSTEM execution.'],
+  ['netsh.exe', 'Rede/proxy e helper DLL: persistência e tunelamento.', 'Networking/proxy and helper DLL: persistence and tunneling.'],
+  ['vssadmin.exe', 'Apaga shadow copies (ransomware) e cria snapshots.', 'Deletes shadow copies (ransomware) and creates snapshots.'],
+  ['bcdedit.exe', 'Altera boot; desativa recuperação em ransomware.', 'Changes boot config; disables recovery in ransomware.']
+].map(([name, pt, en]) => ({
+  name, pt, en,
+  url: 'https://lolbas-project.github.io/lolbas/Binaries/' +
+    name.replace(/\.exe$/i, '').replace(/^./, c => c.toUpperCase()) + '/'
+}));
+
+// Lookup local: aceita caminho completo, nome sem extensao ou linha de
+// comando comecando pelo binario. Retorna a entrada ou null.
+function lookupLolbas(value) {
+  let val = String(value || '').trim().toLowerCase();
+  if (!val) return null;
+  val = val.replace(/^["']/, '').split(/\s+/)[0].replace(/["']$/, '');
+  const base = val.split(/[\\/]/).pop();
+  const withExe = base.endsWith('.exe') || base.endsWith('.dll') ? base : base + '.exe';
+  return LOLBAS_DB.find(e => e.name === withExe) || null;
+}
+
+// Abrir no SIEM: template do usuario com {query} (codificada) ou sem
+// placeholder (vira parametro q=). So http/https; qualquer outro esquema
+// retorna null para nunca abrir destino inventado/perigoso.
+function buildSiemOpenUrl(template, query) {
+  const tpl = String(template || '').trim();
+  const q = String(query || '');
+  if (!tpl || !q) return null;
+  let url;
+  if (tpl.includes('{query}')) {
+    url = tpl.split('{query}').join(encodeURIComponent(q));
+  } else {
+    url = tpl + (tpl.includes('?') ? '&' : '?') + 'q=' + encodeURIComponent(q);
+  }
+  try {
+    const parsed = new URL(url);
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return null;
+    return parsed.toString();
+  } catch (err) {
+    return null;
+  }
+}
+
+// Normalizadores das fontes novas (fixtures nos testes, sem rede).
+function normalizeShodan(json, status) {
+  if (status === 404) return { found: false, ports: [], vulns: [], hostnames: [], org: null, isp: null, country: null, os: null, lastUpdate: null };
+  const d = json || {};
+  return {
+    found: true,
+    ports: Array.isArray(d.ports) ? d.ports.filter(Number.isFinite) : [],
+    vulns: Array.isArray(d.vulns) ? d.vulns.map(String) : [],
+    hostnames: Array.isArray(d.hostnames) ? d.hostnames.map(String) : [],
+    org: d.org || null, isp: d.isp || null,
+    country: d.country_name || null, os: d.os || null,
+    lastUpdate: d.last_update || null
+  };
+}
+
+function normalizeGreyNoise(json, status) {
+  const d = json || {};
+  return {
+    found: status !== 404 && d.noise !== undefined || d.classification !== undefined,
+    noise: d.noise === true,
+    riot: d.riot === true,
+    classification: d.classification || null, // malicious | benign | unknown
+    name: d.name || null,
+    lastSeen: d.last_seen || null,
+    message: d.message || null
+  };
+}
+
+function normalizeOtx(json) {
+  const d = json || {};
+  const pulseInfo = d.pulse_info || {};
+  const pulses = Array.isArray(pulseInfo.pulses) ? pulseInfo.pulses : [];
+  return {
+    pulseCount: Number.isFinite(pulseInfo.count) ? pulseInfo.count : pulses.length,
+    pulseNames: pulses.slice(0, 5).map(p => p && p.name).filter(Boolean).map(String),
+    reputation: Number.isFinite(d.reputation) ? d.reputation : null,
+    type: d.type || null
+  };
+}
+
+function normalizeUrlhaus(json) {
+  const d = json || {};
+  if (d.query_status === 'no_results') return { found: false, urlCount: 0, urls: [], firstSeen: null };
+  const urls = Array.isArray(d.urls) ? d.urls : (Array.isArray(d.urlhaus_reference) ? [] : []);
+  return {
+    found: d.query_status === 'ok',
+    queryStatus: d.query_status || null,
+    urlCount: Number.isFinite(Number(d.url_count)) && d.url_count !== undefined ? Number(d.url_count) : urls.length,
+    urls: urls.slice(0, 5).map(u => u && u.url).filter(Boolean).map(String),
+    firstSeen: d.firstseen || null,
+    threat: d.threat || null
+  };
+}
+
+function normalizeThreatFox(json) {
+  const d = json || {};
+  const data = Array.isArray(d.data) ? d.data : [];
+  const first = data[0] || {};
+  return {
+    found: d.query_status === 'ok' && data.length > 0,
+    queryStatus: d.query_status || null,
+    count: data.length,
+    threatType: first.threat_type || null,
+    malware: first.malware_printable || first.malware || null,
+    confidence: Number.isFinite(first.confidence_level) ? first.confidence_level : null,
+    firstSeen: first.first_seen || null,
+    lastSeen: first.last_seen || null
+  };
+}
+
+// CVE: OSV.dev (sem chave) primario, NVD (sem chave) fallback.
+function normalizeCveOsv(json, status) {
+  if (status === 404 || !json || !json.id) {
+    throw new Error('osv-not-found');
+  }
+  let severity = null;
+  const sev = Array.isArray(json.severity) ? json.severity[0] : null;
+  if (sev && sev.score) severity = String(sev.score);
+  const db = json.database_specific || {};
+  if (!severity && db.severity) severity = String(db.severity);
+  return {
+    id: String(json.id),
+    summary: String(json.summary || json.details || '').slice(0, 500),
+    severity,
+    published: json.published || null,
+    source: 'OSV.dev'
+  };
+}
+
+function normalizeCveNvd(json, status) {
+  const vulns = json && Array.isArray(json.vulnerabilities) ? json.vulnerabilities : [];
+  const cve = vulns[0] && vulns[0].cve;
+  if (!cve) throw new Error('nvd-not-found');
+  const desc = (cve.descriptions || []).find(x => x && x.lang === 'en') || (cve.descriptions || [])[0] || {};
+  let severity = null;
+  const metrics = cve.metrics || {};
+  const metric = (metrics.cvssMetricV31 || metrics.cvssMetricV30 || metrics.cvssMetricV2 || [])[0];
+  if (metric && metric.cvssData) {
+    severity = [metric.cvssData.baseScore, metric.cvssData.baseSeverity].filter(x => x !== undefined && x !== null).join(' ');
+  }
+  return {
+    id: String(cve.id || ''),
+    summary: String(desc.value || '').slice(0, 500),
+    severity: severity || null,
+    published: cve.published || null,
+    source: 'NVD'
+  };
+}
+
+function isValidCveId(value) {
+  return /^CVE-\d{4}-\d{4,}$/i.test(String(value || '').trim());
+}
+
+
+
+// ---- 1.2.0: query em lote, favoritos, tema, atalhos, relatorio completo ----
+// Query combinada da lista de IOCs extraidos: agrupa por campo, OR dentro do
+// grupo (multiplos valores) e, onde a sintaxe permite, OR entre campos.
+// Sentinel/Defender (tabelas diferentes por campo) e QRadar vao em blocos
+// comentados por grupo; Sigma vira documentos YAML separados por ---.
+// CVE nao vira query (consulta OSV/NVD no clique); teto honesto com contagem.
+const IOC_BATCH_QUERY_LIMIT = 100;
+const IOC_QUERY_FIELD_BY_TYPE = {
+  ipv4: 'source_ip', ipv6: 'source_ip', domain: 'domain_name',
+  url: 'domain_name', hash: 'file_hash', email: 'user_name'
+};
+const BATCH_CARD_QUERY_KEYS = {
+  wazuh: 'wazuh_dashboard_dql', splunk: 'splunk_splunk', sentinel: 'sentinel_kql',
+  qradar: 'qradar_aql', elastic: 'elastic_kql', chronicle: 'chronicle_yaral',
+  logscale: 'logscale', crowdstrike: 'crowdstrike_cql', defender: 'defender_kql'
+};
+const BATCH_OR_CARDS = ['wazuh', 'splunk', 'elastic', 'chronicle', 'logscale', 'crowdstrike'];
+
+function buildBatchQueries(groups, timeRange, isNegation, limit = IOC_BATCH_QUERY_LIMIT) {
+  const byField = {};
+  let used = 0;
+  let truncated = 0;
+  const excludedCve = groups && Array.isArray(groups.cve) ? groups.cve.length : 0;
+  for (const type of IOC_GROUP_ORDER) {
+    const field = IOC_QUERY_FIELD_BY_TYPE[type];
+    if (!field) continue;
+    for (const raw of (groups && groups[type]) || []) {
+      let value = String(raw || '').trim();
+      if (!value) continue;
+      if (type === 'url') value = extractDomain(value);
+      if (!value) continue;
+      if (used >= limit) { truncated++; continue; }
+      byField[field] = byField[field] || [];
+      if (!byField[field].includes(value)) { byField[field].push(value); used++; }
+    }
+  }
+  const fields = Object.keys(byField);
+  if (!fields.length) return { queries: {}, used: 0, truncated, excludedCve, fields: [] };
+  const perField = {};
+  for (const field of fields) {
+    perField[field] = generateQueries(field, byField[field].join(', '), 'none', false);
+  }
+  const queries = {};
+  for (const [card, key] of Object.entries(BATCH_CARD_QUERY_KEYS)) {
+    if (BATCH_OR_CARDS.includes(card)) {
+      const parts = fields.map(f => perField[f] && perField[f][key]).filter(Boolean);
+      if (!parts.length) continue;
+      const orOp = card === 'elastic' ? ' or ' : ' OR ';
+      let combined = parts.length === 1 ? parts[0] : '(' + parts.join(')' + orOp + '(') + ')';
+      // AND do periodo nao pode amarrar so no ultimo ramo do OR.
+      if (parts.length > 1 && !isNegation && (card === 'wazuh' || card === 'elastic')) {
+        combined = '(' + combined + ')';
+      }
+      if (isNegation) combined = applyNegation(key, combined);
+      queries[card] = applyTimeRange(key, combined, timeRange);
+    } else {
+      const comment = card === 'qradar' ? '-- ' : '// ';
+      const blocks = fields.map(f => {
+        let q = perField[f] && perField[f][key];
+        if (!q) return null;
+        if (isNegation) q = applyNegation(key, q);
+        q = applyTimeRange(key, q, timeRange);
+        return fields.length > 1 ? comment + f + '\n' + q : q;
+      }).filter(Boolean);
+      if (blocks.length) queries[card] = blocks.join('\n\n');
+    }
+  }
+  queries.sigma = fields
+    .map(f => buildSigmaRule(f, byField[f].join(', '), timeRange, isNegation))
+    .filter(Boolean).join('\n---\n');
+  return { queries, used, truncated, excludedCve, fields };
+}
+
+// Favoritos de query: fixados do historico com nome editavel, persistencia
+// local propria (limpar historico nao apaga favorito). Saneamento estrito
+// para importacao (dado externo).
+const MAX_FAVORITES = 50;
+function sanitizeFavorites(list) {
+  if (!Array.isArray(list)) return null;
+  const out = [];
+  const seen = new Set();
+  for (const item of list) {
+    if (!item || typeof item !== 'object' || Array.isArray(item)) return null;
+    const value = typeof item.value === 'string' ? item.value.trim() : '';
+    const field = typeof item.field === 'string' ? item.field : '';
+    if (!value || value.length > 512 || !dictionary.fields[field]) return null;
+    const name = typeof item.name === 'string' && item.name.trim()
+      ? item.name.trim().slice(0, 80) : value.slice(0, 80);
+    const timestamp = Number.isFinite(item.timestamp) ? item.timestamp : 0;
+    const key = field + ':' + value.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push({ name, value, field, timestamp });
+    if (out.length >= MAX_FAVORITES) break;
+  }
+  return out;
+}
+function toggleFavorite(list, item) {
+  const favs = sanitizeFavorites(list) || [];
+  const idx = favs.findIndex(f => f.value === item.value && f.field === item.field);
+  if (idx !== -1) {
+    favs.splice(idx, 1);
+    return { favorites: favs, added: false };
+  }
+  favs.unshift({
+    name: (item.name && String(item.name).trim().slice(0, 80)) || String(item.value).slice(0, 80),
+    value: item.value, field: item.field, timestamp: Date.now()
+  });
+  return { favorites: favs.slice(0, MAX_FAVORITES), added: true };
+}
+function renameFavorite(list, value, field, name) {
+  const favs = sanitizeFavorites(list) || [];
+  const clean = String(name || '').trim().slice(0, 80);
+  if (!clean) return favs;
+  return favs.map(f => (f.value === value && f.field === field) ? { ...f, name: clean } : f);
+}
+
+// Tema: escuro (padrao historico), claro ou automatico pelo sistema.
+function resolveTheme(pref, prefersDark) {
+  if (pref === 'light') return 'light';
+  if (pref === 'dark') return 'dark';
+  return prefersDark ? 'dark' : 'light';
+}
+
+// Atalhos: Alt+letra/numero nao conflita com digitacao; "/" so fora de campo
+// de texto. Retorna acao simbolica ou null.
+function shortcutActionForKey(evt) {
+  if (!evt || evt.ctrlKey || evt.metaKey) return null;
+  const key = String(evt.key || '');
+  const tag = String(evt.targetTag || '').toUpperCase();
+  const typing = evt.isContentEditable || tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+  if (evt.altKey) {
+    const lower = key.toLowerCase();
+    if (lower === 'f') return 'focus-value';
+    if (lower === 's') return 'toggle-settings';
+    if (lower === 'h') return 'toggle-history';
+    if (/^[0-9]$/.test(key)) return 'copy-card-' + (key === '0' ? 10 : Number(key));
+    return null;
+  }
+  if (key === '/' && !typing) return 'focus-value';
+  return null;
+}
+
+// Relatorio completo: secoes das fontes novas + CVE, so quando o resultado
+// existe (atual ou vindo do cache); ausente nao inventa secao. TXT em linhas,
+// PDF em HTML escapado. translate = t() da UI (injetado p/ testar).
+function extraReportSections(reports, translate) {
+  const r = reports || {};
+  const sections = [];
+  const push = (title, rows) => { if (rows.length) sections.push({ title, rows }); };
+  if (r.shodan) {
+    const s = r.shodan;
+    push('Shodan', s.found ? [
+      [translate('portsWord'), (s.ports || []).join(', ') || translate('unknown')],
+      [translate('organizationWord'), s.org || s.isp || translate('unknown')],
+      [translate('country'), s.country || translate('unknown')],
+      [translate('vulnerabilitiesWord'), (s.vulns || []).length ? s.vulns.join(', ') : translate('noWord')],
+      [translate('hostnamesWord'), (s.hostnames || []).join(', ') || translate('unknown')]
+    ] : [[translate('verdict'), translate('reportNotFound')]]);
+  }
+  if (r.greynoise) {
+    const g = r.greynoise;
+    push('GreyNoise', [
+      [translate('classificationWord'), g.classification || translate('unknown')],
+      [translate('noiseWord'), g.noise ? translate('yes') : translate('no')],
+      [translate('nameWord'), g.name || translate('unknown')],
+      [translate('lastSeen'), g.lastSeen || translate('unknown')]
+    ]);
+  }
+  if (r.otx) {
+    const o = r.otx;
+    push('AlienVault OTX', [
+      [translate('pulsesWord'), String(o.pulseCount ?? 0)],
+      ...(o.pulseNames && o.pulseNames.length ? [[translate('pulsesWord') + ' (top)', o.pulseNames.join(' | ')]] : [])
+    ]);
+  }
+  if (r.urlhaus) {
+    const u = r.urlhaus;
+    push('URLhaus (abuse.ch)', u.found ? [
+      [translate('urlsFoundWord'), String(u.urlCount ?? 0)],
+      ...(u.urls && u.urls.length ? [['URLs', u.urls.join(' | ')]] : []),
+      [translate('firstSeen'), u.firstSeen || translate('unknown')]
+    ] : [[translate('verdict'), translate('reportNotFound')]]);
+  }
+  if (r.threatfox) {
+    const tf = r.threatfox;
+    push('ThreatFox (abuse.ch)', tf.found ? [
+      [translate('threatTypeWord'), tf.threatType || translate('unknown')],
+      [translate('malwareWord'), tf.malware || translate('unknown')],
+      [translate('confidenceWord'), tf.confidence == null ? translate('unknown') : tf.confidence + '%'],
+      [translate('firstSeen'), tf.firstSeen || translate('unknown')]
+    ] : [[translate('verdict'), translate('reportNotFound')]]);
+  }
+  if (r.cve) {
+    const c = r.cve;
+    push(translate('cveWord') + ' ' + c.id, [
+      ...(c.severity ? [[translate('cveSeverity'), c.severity]] : []),
+      ...(c.summary ? [[translate('cveSummary'), c.summary]] : []),
+      [translate('sourceWord'), c.source || translate('unknown')]
+    ]);
+  }
+  return sections;
+}
+function extraReportTxtLines(reports, translate) {
+  const lines = [];
+  for (const section of extraReportSections(reports, translate)) {
+    lines.push('');
+    lines.push('--------------------------------------------------');
+    lines.push(section.title.toUpperCase() + ':');
+    for (const [label, value] of section.rows) lines.push('  ' + label + ': ' + value);
+  }
+  return lines;
+}
+function extraReportHtml(reports, translate) {
+  return extraReportSections(reports, translate).map(section =>
+    '<h2>' + esc(section.title) + '</h2>' +
+    section.rows.map(([label, value]) =>
+      '<div class="meta-item"><span class="meta-label">' + esc(label) +
+      '</span><span class="meta-value">' + esc(value) + '</span></div>').join('')
+  ).join('');
+}
+
+
 // Setup popup behaviors on load
 document.addEventListener('DOMContentLoaded', async () => {
   const selectField = document.getElementById('select_field');
@@ -1694,6 +2332,10 @@ document.addEventListener('DOMContentLoaded', async () => {
   const outputElastic = document.getElementById('output_elastic');
   const outputChronicle = document.getElementById('output_chronicle');
   const outputLogscale = document.getElementById('output_logscale');
+  const outputCrowdstrike = document.getElementById('output_crowdstrike');
+  const outputDefender = document.getElementById('output_defender');
+  const outputSigma = document.getElementById('output_sigma');
+  let siemOpenUrls = {};
 
   let activeWazuhTab = 'dql'; // Default sub-tab
 
@@ -1714,7 +2356,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     qradar: true,
     elastic: false,
     chronicle: false,
-    logscale: false
+    logscale: false,
+    crowdstrike: false,
+    defender: false,
+    sigma: false
   };
   try {
     const data = await chrome.storage.local.get(['cardCollapseStates', 'siemVisibility']);
@@ -1734,7 +2379,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
 
   // Apply visibility states to checkboxes and cards
-  const siems = ['wazuh', 'splunk', 'sentinel', 'qradar', 'elastic', 'chronicle', 'logscale'];
+  const siems = ['wazuh', 'splunk', 'sentinel', 'qradar', 'elastic', 'chronicle', 'logscale', 'crowdstrike', 'defender', 'sigma'];
   siems.forEach(siem => {
     const checkbox = document.getElementById(`show-${siem}`);
     const card = document.getElementById(`card-${siem}`);
@@ -1761,7 +2406,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   document.querySelectorAll('.card-header').forEach(header => {
     header.addEventListener('click', async (e) => {
       // Ignore click if it came from interactive header actions (copy button, wazuh tabs)
-      if (e.target.closest('.copy-btn') || e.target.closest('.wazuh-tabs')) {
+      if (e.target.closest('.copy-btn') || e.target.closest('.wazuh-tabs') || e.target.closest('.open-siem-btn')) {
         return;
       }
       
@@ -1829,6 +2474,11 @@ document.addEventListener('DOMContentLoaded', async () => {
       if (outputElastic) outputElastic.value = '';
       if (outputChronicle) outputChronicle.value = '';
       if (outputLogscale) outputLogscale.value = '';
+      if (outputCrowdstrike) outputCrowdstrike.value = '';
+      if (outputDefender) outputDefender.value = '';
+      if (outputSigma) outputSigma.value = '';
+      renderLolbasAlert('');
+      refreshOpenSiemButtons();
       if (wazuhWarning) wazuhWarning.classList.add('hidden');
       if (wazuhCopyEncoded) wazuhCopyEncoded.classList.add('hidden');
       return;
@@ -1862,10 +2512,57 @@ document.addEventListener('DOMContentLoaded', async () => {
       if (outputElastic) outputElastic.value = queries.elastic_kql || '';
       if (outputChronicle) outputChronicle.value = queries.chronicle_yaral || '';
       if (outputLogscale) outputLogscale.value = queries.logscale || '';
+      if (outputCrowdstrike) outputCrowdstrike.value = queries.crowdstrike_cql || '';
+      if (outputDefender) outputDefender.value = queries.defender_kql || '';
+      if (outputSigma) outputSigma.value = buildSigmaRule(selectedField, value, selectedTime, isNegation) || '';
+      renderLolbasAlert(value);
+      refreshOpenSiemButtons();
     } else {
       if (wazuhWarning) wazuhWarning.classList.add('hidden');
     }
   }
+
+  // 1.1.0 LOLBAS local: selo offline quando o valor e binario conhecido.
+  function renderLolbasAlert(value) {
+    const box = document.getElementById('lolbas-alert');
+    if (!box) return;
+    const entry = lookupLolbas(value);
+    if (!entry) { box.classList.add('hidden'); box.innerHTML = ''; return; }
+    const desc = currentLang === 'pt' ? entry.pt : entry.en;
+    box.innerHTML = '<strong>' + esc(entry.name) + '</strong> — ' + esc(t('lolbasKnown')) +
+      '<br>' + esc(desc) + ' <a href="' + esc(entry.url) + '" target="_blank" rel="noopener noreferrer">' +
+      esc(t('lolbasRef')) + ' ↗</a>';
+    box.classList.remove('hidden');
+  }
+
+  // 1.1.0 Abrir no SIEM: botao por card, so com URL configurada pelo usuario.
+  function refreshOpenSiemButtons() {
+    document.querySelectorAll('.open-siem-btn').forEach((btn) => {
+      const siem = btn.getAttribute('data-open-siem');
+      const tpl = siemOpenUrls[siem] || '';
+      const ta = document.getElementById('output_' + siem);
+      const url = tpl && ta ? buildSiemOpenUrl(tpl, ta.value) : null;
+      btn.classList.toggle('hidden', !url);
+      btn.dataset.openUrl = url || '';
+      btn.textContent = t('openInSiem') + ' ↗';
+    });
+  }
+  document.querySelectorAll('.card[data-siem]').forEach((card) => {
+    const siem = card.getAttribute('data-siem');
+    if (!CONFIG_SIEMS.includes(siem)) return;
+    const actions = card.querySelector('.card-actions');
+    if (!actions) return;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'open-siem-btn hidden';
+    btn.setAttribute('data-open-siem', siem);
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const url = btn.dataset.openUrl;
+      if (url) window.open(url, '_blank', 'noopener,noreferrer');
+    });
+    actions.insertBefore(btn, actions.firstChild);
+  });
 
   let userHasSelectedField = false;
 
@@ -2084,7 +2781,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         const val = document.getElementById('output_qradar')?.value;
         if (val) parts.push(`--- QRADAR ---\n${val}`);
       }
-      for (const [id, label] of [['elastic', 'ELASTIC'], ['chronicle', 'CHRONICLE'], ['logscale', 'LOGSCALE']]) {
+      for (const [id, label] of [['elastic', 'ELASTIC'], ['chronicle', 'CHRONICLE'], ['logscale', 'LOGSCALE'], ['crowdstrike', 'CROWDSTRIKE'], ['defender', 'DEFENDER AH'], ['sigma', 'SIGMA']]) {
         if (document.getElementById(`show-${id}`)?.checked) {
           const val = document.getElementById(`output_${id}`)?.value;
           if (val) parts.push(`--- ${label} ---\n${val}`);
@@ -2113,6 +2810,28 @@ document.addEventListener('DOMContentLoaded', async () => {
   // History variables & functions
   const MAX_HISTORY = 20;
   let queryHistory = [];
+  let queryFavorites = [];
+
+  async function loadFavorites() {
+    try {
+      const data = await chrome.storage.local.get('queryFavorites');
+      queryFavorites = sanitizeFavorites(data.queryFavorites) || [];
+    } catch (err) {
+      console.error('Failed to load favorites:', err);
+      queryFavorites = [];
+    }
+  }
+  async function saveFavorites() {
+    try {
+      await chrome.storage.local.set({ queryFavorites });
+    } catch (err) {
+      console.error('Failed to save favorites:', err);
+    }
+    renderHistoryDropdown();
+  }
+  function isFavorite(value, field) {
+    return queryFavorites.some(f => f.value === value && f.field === field);
+  }
 
   async function loadHistory() {
     try {
@@ -2169,62 +2888,100 @@ document.addEventListener('DOMContentLoaded', async () => {
   function renderHistoryDropdown() {
     const dropdown = document.getElementById('history-dropdown');
     if (!dropdown) return;
-    
-    if (queryHistory.length === 0) {
-      dropdown.innerHTML = `<div class="history-empty">${t('historyEmpty')}</div>`;
-      return;
-    }
-    
     dropdown.innerHTML = '';
-    queryHistory.forEach(item => {
-      const itemFieldLabel = fieldLabel(item.field);
-      
+
+    const applyItem = (item) => {
+      inputValue.value = item.value;
+      selectField.value = item.field;
+      userHasSelectedField = true;
+      updateOutputs();
+      dropdown.classList.add('hidden');
+      const checkBtn = document.getElementById('reputation-check-btn');
+      const container = document.getElementById('reputation-trigger-container');
+      if (container && !container.classList.contains('hidden') && checkBtn) {
+        checkBtn.click();
+      }
+    };
+    const makeRow = (item, opts = {}) => {
       const itemEl = document.createElement('div');
       itemEl.className = 'history-item';
-      
       const contentEl = document.createElement('div');
       contentEl.className = 'history-item-content';
-      
       const valEl = document.createElement('span');
       valEl.className = 'history-item-value';
-      valEl.textContent = item.value;
+      valEl.textContent = opts.favorite ? item.name : item.value;
       valEl.title = item.value;
-      
       const metaEl = document.createElement('span');
       metaEl.className = 'history-item-meta';
-      metaEl.textContent = itemFieldLabel;
-      
+      metaEl.textContent = opts.favorite
+        ? item.value + ' · ' + fieldLabel(item.field)
+        : fieldLabel(item.field);
       contentEl.appendChild(valEl);
       contentEl.appendChild(metaEl);
-      
+      itemEl.appendChild(contentEl);
+
+      const pinBtn = document.createElement('button');
+      const pinned = isFavorite(item.value, item.field);
+      pinBtn.className = 'history-item-pin' + (pinned ? ' pinned' : '');
+      pinBtn.textContent = pinned ? '★' : '☆';
+      pinBtn.title = t(pinned ? 'favUnpin' : 'favPin');
+      pinBtn.addEventListener('click', async (e) => {
+        e.stopPropagation();
+        queryFavorites = toggleFavorite(queryFavorites, item).favorites;
+        await saveFavorites();
+      });
+      itemEl.appendChild(pinBtn);
+
+      if (opts.favorite) {
+        const renameBtn = document.createElement('button');
+        renameBtn.className = 'history-item-rename';
+        renameBtn.textContent = '✎';
+        renameBtn.title = t('favRename');
+        renameBtn.addEventListener('click', async (e) => {
+          e.stopPropagation();
+          const name = prompt(t('favNamePrompt'), item.name);
+          if (name === null) return;
+          queryFavorites = renameFavorite(queryFavorites, item.value, item.field, name);
+          await saveFavorites();
+        });
+        itemEl.appendChild(renameBtn);
+      }
+
       const deleteBtn = document.createElement('button');
       deleteBtn.className = 'history-item-delete';
       deleteBtn.innerHTML = '&times;';
-      deleteBtn.title = t('removeHistory');
-      
-      deleteBtn.addEventListener('click', (e) => {
-        deleteHistoryItem(item.value, e);
-      });
-      
-      itemEl.appendChild(contentEl);
-      itemEl.appendChild(deleteBtn);
-      
-      itemEl.addEventListener('click', () => {
-        inputValue.value = item.value;
-        selectField.value = item.field;
-        userHasSelectedField = true;
-        updateOutputs();
-        dropdown.classList.add('hidden');
-        
-        const checkBtn = document.getElementById('reputation-check-btn');
-        const container = document.getElementById('reputation-trigger-container');
-        if (container && !container.classList.contains('hidden') && checkBtn) {
-          checkBtn.click();
+      deleteBtn.title = t(opts.favorite ? 'favRemove' : 'removeHistory');
+      deleteBtn.addEventListener('click', async (e) => {
+        e.stopPropagation();
+        if (opts.favorite) {
+          queryFavorites = queryFavorites.filter(f => !(f.value === item.value && f.field === item.field));
+          await saveFavorites();
+        } else {
+          deleteHistoryItem(item.value, e);
         }
       });
-      
-      dropdown.appendChild(itemEl);
-    });
+      itemEl.appendChild(deleteBtn);
+      itemEl.addEventListener('click', () => applyItem(item));
+      return itemEl;
+    };
+
+    if (queryFavorites.length) {
+      const title = document.createElement('div');
+      title.className = 'history-section-title';
+      title.textContent = '★ ' + t('favoritesWord');
+      dropdown.appendChild(title);
+      queryFavorites.forEach(item => dropdown.appendChild(makeRow(item, { favorite: true })));
+    }
+    if (queryHistory.length) {
+      const title = document.createElement('div');
+      title.className = 'history-section-title';
+      title.textContent = t('history');
+      dropdown.appendChild(title);
+      queryHistory.forEach(item => dropdown.appendChild(makeRow(item)));
+    }
+    if (!queryFavorites.length && !queryHistory.length) {
+      dropdown.innerHTML = `<div class="history-empty">${t('historyEmpty')}</div>`;
+    }
   }
 
   // Bind History toggle
@@ -2245,6 +3002,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
 
   // Load history initially
+  await loadFavorites();
   await loadHistory();
 
 
@@ -2300,6 +3058,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   const iocCopyDefangedBtn = document.getElementById('ioc-copy-defanged-btn');
   const iocCloseBtn = document.getElementById('ioc-close-btn');
   const iocCheckAllBtn = document.getElementById('ioc-check-all-btn');
+  const iocBatchQueriesBtn = document.getElementById('ioc-batch-queries-btn');
   const iocBatchCancelBtn = document.getElementById('ioc-batch-cancel-btn');
   const iocCopySummaryBtn = document.getElementById('ioc-copy-summary-btn');
   const iocBatchProgress = document.getElementById('ioc-batch-progress');
@@ -2343,12 +3102,17 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   function updateBatchButtons() {
     const hasConsultable = lastExtractedIocs && IOC_GROUP_ORDER.some(type =>
-      type !== 'email' && (lastExtractedIocs.groups[type] || []).length > 0);
+      type !== 'email' && type !== 'cve' && (lastExtractedIocs.groups[type] || []).length > 0);
     if (iocCheckAllBtn) {
       iocCheckAllBtn.classList.toggle('hidden', !hasConsultable || iocBatchRunning);
       iocCheckAllBtn.disabled = iocBatchRunning;
     }
     if (iocBatchCancelBtn) iocBatchCancelBtn.classList.toggle('hidden', !iocBatchRunning);
+    if (iocBatchQueriesBtn) {
+      const hasQueryable = lastExtractedIocs && IOC_GROUP_ORDER.some(type =>
+        type !== 'cve' && (lastExtractedIocs.groups[type] || []).length > 0);
+      iocBatchQueriesBtn.classList.toggle('hidden', !hasQueryable || iocBatchRunning);
+    }
     if (iocCopySummaryBtn) {
       iocCopySummaryBtn.classList.toggle('hidden', !iocBatchPlan || iocBatchRunning);
     }
@@ -2409,7 +3173,9 @@ document.addEventListener('DOMContentLoaded', async () => {
       inputValue.focus();
       // Clique abre o detalhe completo; com cache valido abre na hora.
       // E-mail nao tem fonte de reputacao: so preenche o campo.
-      if (item.dataset.iocType !== 'email' && reputationCheckBtn) {
+      if (item.dataset.iocType === 'cve') {
+        checkCve(item.dataset.iocValue);
+      } else if (item.dataset.iocType !== 'email' && reputationCheckBtn) {
         reputationCheckBtn.click();
       }
     });
@@ -2417,6 +3183,38 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   if (iocCheckAllBtn) {
     iocCheckAllBtn.addEventListener('click', () => { runIocBatch(); });
+  }
+
+  // 1.2.0: query combinada da lista extraida preenche os cards (copiavel por
+  // destino, abrir-no-SIEM incluso). Digitar no valor volta ao modo unitario.
+  if (iocBatchQueriesBtn) {
+    iocBatchQueriesBtn.addEventListener('click', () => {
+      if (!lastExtractedIocs) return;
+      const result = buildBatchQueries(
+        lastExtractedIocs.groups,
+        selectTime ? selectTime.value : 'none',
+        document.getElementById('exclude-mode')?.checked || false
+      );
+      if (!result.used) { showAppToast(t('batchQueriesNone')); return; }
+      for (const [card, query] of Object.entries(result.queries)) {
+        const ta = document.getElementById('output_' + card);
+        if (ta) ta.value = query;
+      }
+      if (outputWazuh && result.queries.wazuh) outputWazuh.value = result.queries.wazuh;
+      refreshOpenSiemButtons();
+      let notice = t('batchQueriesDone').replace('{n}', result.used);
+      if (result.truncated) {
+        notice += t('batchQueriesTruncated')
+          .replace('{limit}', IOC_BATCH_QUERY_LIMIT).replace('{skipped}', result.truncated);
+      }
+      if (result.excludedCve) {
+        notice += t('batchQueriesCve').replace('{n}', result.excludedCve);
+      }
+      setBatchNotice(notice);
+      showAppToast(notice);
+      const grid = document.querySelector('.output-grid');
+      if (grid) grid.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
   }
 
   if (iocBatchCancelBtn) {
@@ -2461,6 +3259,34 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   if (iocCloseBtn && iocPanel) {
     iocCloseBtn.addEventListener('click', () => iocPanel.classList.add('hidden'));
+  }
+
+  // 1.1.0 CVE: OSV.dev sem chave, NVD sem chave como fallback. CVE nunca
+  // vai para fonte de reputacao de IP/dominio/hash.
+  async function checkCve(cveId) {
+    const box = document.getElementById('cve-result');
+    if (!box || !isValidCveId(cveId)) return;
+    const id = String(cveId).toUpperCase();
+    box.classList.remove('hidden');
+    box.textContent = t('cveChecking').replace('{name}', id);
+    try {
+      const result = await fetchJsonWithFallback([
+        { name: 'OSV.dev', url: 'https://api.osv.dev/v1/vulns/' + encodeURIComponent(id),
+          transform: (json, status) => normalizeCveOsv(json, status) },
+        { name: 'NVD', url: 'https://services.nvd.nist.gov/rest/json/cves/2.0?cveId=' + encodeURIComponent(id),
+          transform: (json, status) => normalizeCveNvd(json, status) }
+      ], { retry429: true });
+      const r = result.value;
+      lastCveReport = r;
+      box.innerHTML = '<strong>' + esc(r.id) + '</strong>' +
+        (r.severity ? ' · ' + esc(t('cveSeverity')) + ': ' + esc(r.severity) : '') +
+        '<br>' + esc(r.summary || '') +
+        '<br><span style="color:var(--text-muted)">' + esc(t('sourceWord')) + ': ' + esc(r.source) +
+        (result.usedFallback ? ' (fallback)' : '') + '</span>';
+    } catch (err) {
+      console.warn('CVE check failed:', err);
+      box.textContent = t('cveNotFound');
+    }
   }
 
   if (extractIocsBtn) {
@@ -2573,6 +3399,11 @@ document.addEventListener('DOMContentLoaded', async () => {
   let mbApiKeys = [];
   let abuseipdbEnabled = false;
   let abuseipdbApiKeys = [];
+  // 1.1.0 fontes novas (mesmo padrao: enable + chaves proprias mascaradas)
+  let shodanEnabled = false; let shodanApiKeys = [];
+  let greynoiseEnabled = false; let greynoiseApiKeys = [];
+  let otxEnabled = false; let otxApiKeys = [];
+  let abusechEnabled = false; let abusechApiKeys = [];
   
   let lastCymruReport = null;
   let lastThreatMinerReport = null;
@@ -2583,10 +3414,40 @@ document.addEventListener('DOMContentLoaded', async () => {
   let lastAbuseipdbReport = null;
   let lastWhoisReport = null;
   let lastUrlscanReport = null;
+  let lastShodanReport = null;
+  let lastGreyNoiseReport = null;
+  let lastOtxReport = null;
+  let lastUrlhausReport = null;
+  let lastThreatFoxReport = null;
+  let lastCveReport = null; // 1.2.0: ultimo CVE consultado (OSV/NVD), entra no relatorio
   let lastQueriedHash = '';
   let lastQueriedIp = '';
   let lastQueriedDomain = '';
   let lastCacheInfo = null; // { cachedAt } quando o resultado exibido veio do cache
+
+  // 1.2.0 tema: escuro padrao, claro ou automatico pelo sistema.
+  const themeSelect = document.getElementById('theme-select');
+  let uiTheme = 'dark';
+  const darkMedia = (typeof window !== 'undefined' && window.matchMedia)
+    ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+  function applyTheme() {
+    const resolved = resolveTheme(uiTheme, darkMedia ? darkMedia.matches : true);
+    document.documentElement.dataset.theme = resolved;
+    if (themeSelect) themeSelect.value = uiTheme;
+  }
+  if (darkMedia && darkMedia.addEventListener) {
+    darkMedia.addEventListener('change', () => { if (uiTheme === 'auto') applyTheme(); });
+  }
+  if (themeSelect) {
+    themeSelect.addEventListener('change', () => {
+      uiTheme = themeSelect.value;
+      applyTheme();
+      if (typeof chrome !== 'undefined' && chrome.storage && chrome.storage.local) {
+        chrome.storage.local.set({ uiTheme });
+      }
+    });
+  }
+  applyTheme();
 
   const languageSelect = document.getElementById('language-select');
   if (languageSelect) {
@@ -2623,6 +3484,28 @@ document.addEventListener('DOMContentLoaded', async () => {
   const abuseipdbEnableCheckbox = document.getElementById('abuseipdb-enable');
   const abuseipdbApiKeysTextarea = document.getElementById('abuseipdb-api-keys');
   const abuseipdbConfigGroup = document.getElementById('abuseipdb-config-group');
+  const NEW_SOURCE_SETTINGS = [
+    { prefix: 'shodan', get: () => [shodanEnabled, shodanApiKeys], set: (e, k) => { shodanEnabled = e; shodanApiKeys = k; } },
+    { prefix: 'greynoise', get: () => [greynoiseEnabled, greynoiseApiKeys], set: (e, k) => { greynoiseEnabled = e; greynoiseApiKeys = k; } },
+    { prefix: 'otx', get: () => [otxEnabled, otxApiKeys], set: (e, k) => { otxEnabled = e; otxApiKeys = k; } },
+    { prefix: 'abusech', get: () => [abusechEnabled, abusechApiKeys], set: (e, k) => { abusechEnabled = e; abusechApiKeys = k; } }
+  ].map((cfg) => ({
+    ...cfg,
+    checkbox: document.getElementById(cfg.prefix + '-enable'),
+    textarea: document.getElementById(cfg.prefix + '-api-keys'),
+    group: document.getElementById(cfg.prefix + '-config-group')
+  }));
+  function updateNewSourceGroupStates() {
+    for (const cfg of NEW_SOURCE_SETTINGS) {
+      if (cfg.group) cfg.group.classList.toggle('disabled', !cfg.get()[0]);
+    }
+  }
+  for (const cfg of NEW_SOURCE_SETTINGS) {
+    if (cfg.checkbox) cfg.checkbox.addEventListener('change', () => {
+      cfg.set(cfg.checkbox.checked, cfg.get()[1]);
+      updateNewSourceGroupStates();
+    });
+  }
 
   // Unified Reputation UI Elements
   const reputationTriggerContainer = document.getElementById('reputation-trigger-container');
@@ -2640,16 +3523,18 @@ document.addEventListener('DOMContentLoaded', async () => {
   const reputationRefreshBtn = document.getElementById('reputation-refresh-btn');
 
   const REP_TABS_BY_TYPE = {
-    ip: ['ipgeo', 'abuseipdb', 'vt'],
-    domain: ['whois', 'urlscan', 'vt'],
-    hash: ['cymru', 'threatminer', 'circl', 'vt', 'mb']
+    ip: ['ipgeo', 'abuseipdb', 'vt', 'shodan', 'greynoise', 'otx', 'urlhaus', 'threatfox'],
+    domain: ['whois', 'urlscan', 'vt', 'otx', 'urlhaus', 'threatfox'],
+    hash: ['cymru', 'threatminer', 'circl', 'vt', 'mb', 'otx', 'urlhaus', 'threatfox']
   };
   // Assinatura do contexto: idioma e fontes configuradas. Mudou, cache nao vale
   // (HTML guardado esta no idioma antigo; fonte recem-configurada nao pode
   // ficar escondida atras de um "desativado" cacheado).
   function repCacheSignature() {
     return [currentLang, vtEnabled ? vtApiKeys.length : 0, mbEnabled ? mbApiKeys.length : 0,
-      abuseipdbEnabled ? abuseipdbApiKeys.length : 0].join('|');
+      abuseipdbEnabled ? abuseipdbApiKeys.length : 0,
+      shodanEnabled ? shodanApiKeys.length : 0, greynoiseEnabled ? greynoiseApiKeys.length : 0,
+      otxEnabled ? otxApiKeys.length : 0, abusechEnabled ? abusechApiKeys.length : 0].join('|');
   }
   function formatCacheTime(cachedAt) {
     return new Date(cachedAt).toLocaleTimeString(currentLang === 'pt' ? 'pt-BR' : 'en-US',
@@ -2704,6 +3589,11 @@ document.addEventListener('DOMContentLoaded', async () => {
     lastAbuseipdbReport = r.abuseipdb || null;
     lastWhoisReport = r.whois || null;
     lastUrlscanReport = r.urlscan || null;
+    lastShodanReport = r.shodan || null;
+    lastGreyNoiseReport = r.greynoise || null;
+    lastOtxReport = r.otx || null;
+    lastUrlhausReport = r.urlhaus || null;
+    lastThreatFoxReport = r.threatfox || null;
     for (const tab of REP_TABS_BY_TYPE[type]) {
       const div = document.getElementById('tab-content-' + tab);
       if (div && typeof entry.tabsHtml[tab] === 'string') div.innerHTML = entry.tabsHtml[tab];
@@ -2730,7 +3620,9 @@ document.addEventListener('DOMContentLoaded', async () => {
         reports: {
           cymru: lastCymruReport, threatminer: lastThreatMinerReport, circl: lastCirclReport,
           vt: lastVtReport, mb: lastMbReport, ipgeo: lastIpgeoReport,
-          abuseipdb: lastAbuseipdbReport, whois: lastWhoisReport, urlscan: lastUrlscanReport
+          abuseipdb: lastAbuseipdbReport, whois: lastWhoisReport, urlscan: lastUrlscanReport,
+          shodan: lastShodanReport, greynoise: lastGreyNoiseReport, otx: lastOtxReport,
+          urlhaus: lastUrlhausReport, threatfox: lastThreatFoxReport
         },
         tabsHtml,
         borderColor: reputationResultContainer ? reputationResultContainer.style.borderColor : '',
@@ -2758,6 +3650,11 @@ document.addEventListener('DOMContentLoaded', async () => {
     lastAbuseipdbReport = null;
     lastWhoisReport = null;
     lastUrlscanReport = null;
+    lastShodanReport = null;
+    lastGreyNoiseReport = null;
+    lastOtxReport = null;
+    lastUrlhausReport = null;
+    lastThreatFoxReport = null;
     lastCacheInfo = null;
     updateCacheBadge();
   }
@@ -2796,9 +3693,13 @@ document.addEventListener('DOMContentLoaded', async () => {
         'defaultTab', 'uiLanguage', 'timeRange', 'excludeMode',
         'vtEnabled', 'vtApiKeys', 
         'mbEnabled', 'mbApiKey', 'mbApiKeys',
-        'abuseipdbEnabled', 'abuseipdbApiKey', 'abuseipdbApiKeys'
+        'abuseipdbEnabled', 'abuseipdbApiKey', 'abuseipdbApiKeys',
+        'shodanEnabled', 'shodanApiKeys', 'greynoiseEnabled', 'greynoiseApiKeys',
+        'otxEnabled', 'otxApiKeys', 'abusechEnabled', 'abusechApiKeys', 'siemOpenUrls'
       ]);
       defaultTab = data.defaultTab || 'blue';
+      uiTheme = ['auto', 'dark', 'light'].includes(data.uiTheme) ? data.uiTheme : 'dark';
+      applyTheme();
       if (selectTime && ['none', '24h', '7d', '30d'].includes(data.timeRange)) selectTime.value = data.timeRange;
       const excludeCheckbox = document.getElementById('exclude-mode');
       if (excludeCheckbox && typeof data.excludeMode === 'boolean') excludeCheckbox.checked = data.excludeMode;
@@ -2850,10 +3751,24 @@ document.addEventListener('DOMContentLoaded', async () => {
       if (abuseipdbApiKeysTextarea) {
         abuseipdbApiKeysTextarea.value = abuseipdbApiKeys.join('\n');
       }
+      for (const cfg of NEW_SOURCE_SETTINGS) {
+        const enabled = !!data[cfg.prefix + 'Enabled'];
+        const keys = Array.isArray(data[cfg.prefix + 'ApiKeys']) ? data[cfg.prefix + 'ApiKeys'] : [];
+        cfg.set(enabled, keys);
+        if (cfg.checkbox) cfg.checkbox.checked = enabled;
+        if (cfg.textarea) cfg.textarea.value = keys.join('\n');
+      }
+      siemOpenUrls = (data.siemOpenUrls && typeof data.siemOpenUrls === 'object') ? data.siemOpenUrls : {};
+      for (const siem of CONFIG_SIEMS) {
+        const input = document.getElementById('siem-url-' + siem);
+        if (input) input.value = siemOpenUrls[siem] || '';
+      }
+      refreshOpenSiemButtons();
       const defaultTabSelect = document.getElementById('default-tab-select');
       if (defaultTabSelect) {
         defaultTabSelect.value = defaultTab;
       }
+      updateNewSourceGroupStates();
       updateVtConfigGroupState();
       updateMbConfigGroupState();
       updateAbuseipdbConfigGroupState();
@@ -2908,6 +3823,16 @@ document.addEventListener('DOMContentLoaded', async () => {
       const abuseKeysText = abuseipdbApiKeysTextarea ? abuseipdbApiKeysTextarea.value : '';
       abuseipdbApiKeys = abuseKeysText.split('\n').map(key => key.trim()).filter(key => key.length > 0);
 
+      for (const cfg of NEW_SOURCE_SETTINGS) {
+        const keys = cfg.textarea ? cfg.textarea.value.split('\n').map(k => k.trim()).filter(Boolean) : [];
+        cfg.set(cfg.checkbox ? cfg.checkbox.checked : false, keys);
+      }
+      siemOpenUrls = {};
+      for (const siem of CONFIG_SIEMS) {
+        const input = document.getElementById('siem-url-' + siem);
+        const val = input ? input.value.trim() : '';
+        if (val) siemOpenUrls[siem] = val;
+      }
       const defaultTabSelect = document.getElementById('default-tab-select');
       defaultTab = defaultTabSelect ? defaultTabSelect.value : 'blue';
 
@@ -2916,8 +3841,11 @@ document.addEventListener('DOMContentLoaded', async () => {
           vtEnabled, vtApiKeys, 
           mbEnabled, mbApiKeys, 
           abuseipdbEnabled, abuseipdbApiKeys,
-          defaultTab
+          shodanEnabled, shodanApiKeys, greynoiseEnabled, greynoiseApiKeys,
+          otxEnabled, otxApiKeys, abusechEnabled, abusechApiKeys,
+          siemOpenUrls, defaultTab, uiTheme
         });
+        refreshOpenSiemButtons();
         if (settingsPanel) {
           settingsPanel.classList.add('hidden');
         }
@@ -2949,6 +3877,38 @@ document.addEventListener('DOMContentLoaded', async () => {
       updateAbuseipdbConfigGroupState();
     });
   }
+
+  // 1.2.0 atalhos de teclado (documentados nas configuracoes).
+  document.addEventListener('keydown', (e) => {
+    const target = e.target || {};
+    const action = shortcutActionForKey({
+      key: e.key, altKey: e.altKey, ctrlKey: e.ctrlKey, metaKey: e.metaKey,
+      targetTag: target.tagName || '', isContentEditable: !!target.isContentEditable
+    });
+    if (!action) return;
+    if (action === 'focus-value') {
+      e.preventDefault();
+      inputValue.focus();
+      inputValue.select();
+    } else if (action === 'toggle-settings' && settingsPanel) {
+      e.preventDefault();
+      settingsPanel.classList.toggle('hidden');
+    } else if (action === 'toggle-history') {
+      e.preventDefault();
+      const dd = document.getElementById('history-dropdown');
+      if (dd) dd.classList.toggle('hidden');
+    } else if (action.startsWith('copy-card-')) {
+      const idx = Number(action.slice('copy-card-'.length)) - 1;
+      const visible = [...document.querySelectorAll('.output-grid .card')]
+        .filter(card => card.style.display !== 'none' && card.offsetParent !== null);
+      const card = visible[idx];
+      if (!card) return;
+      e.preventDefault();
+      const ta = card.querySelector('textarea');
+      const btn = card.querySelector('.copy-btn');
+      if (ta && btn && ta.value) performCopy(btn, ta.value);
+    }
+  });
 
   // Toggle settings overlay
   if (settingsBtn && settingsPanel) {
@@ -3081,6 +4041,12 @@ document.addEventListener('DOMContentLoaded', async () => {
       vtEnabled = false;
       mbEnabled = false;
       abuseipdbEnabled = false;
+      for (const cfg of NEW_SOURCE_SETTINGS) {
+        cfg.set(false, []);
+        if (cfg.textarea) cfg.textarea.value = '';
+        if (cfg.checkbox) cfg.checkbox.checked = false;
+      }
+      updateNewSourceGroupStates();
       if (vtApiKeysTextarea) vtApiKeysTextarea.value = '';
       if (mbApiKeysTextarea) mbApiKeysTextarea.value = '';
       if (abuseipdbApiKeysTextarea) abuseipdbApiKeysTextarea.value = '';
@@ -3092,9 +4058,11 @@ document.addEventListener('DOMContentLoaded', async () => {
       updateAbuseipdbConfigGroupState();
       try {
         await chrome.storage.local.remove([
-          'vtApiKeys', 'mbApiKeys', 'mbApiKey', 'abuseipdbApiKeys', 'abuseipdbApiKey'
+          'vtApiKeys', 'mbApiKeys', 'mbApiKey', 'abuseipdbApiKeys', 'abuseipdbApiKey',
+          'shodanApiKeys', 'greynoiseApiKeys', 'otxApiKeys', 'abusechApiKeys'
         ]);
-        await chrome.storage.local.set({ vtEnabled, mbEnabled, abuseipdbEnabled });
+        await chrome.storage.local.set({ vtEnabled, mbEnabled, abuseipdbEnabled,
+          shodanEnabled, greynoiseEnabled, otxEnabled, abusechEnabled });
       } catch (err) {
         console.error('Failed to clear API keys:', err);
       }
@@ -3131,12 +4099,18 @@ document.addEventListener('DOMContentLoaded', async () => {
       excludeMode: excludeCheckbox ? excludeCheckbox.checked : false,
       vtEnabled: vtEnableCheckbox ? vtEnableCheckbox.checked : vtEnabled,
       mbEnabled: mbEnableCheckbox ? mbEnableCheckbox.checked : mbEnabled,
-      abuseipdbEnabled: abuseipdbEnableCheckbox ? abuseipdbEnableCheckbox.checked : abuseipdbEnabled
+      abuseipdbEnabled: abuseipdbEnableCheckbox ? abuseipdbEnableCheckbox.checked : abuseipdbEnabled,
+      shodanEnabled, greynoiseEnabled, otxEnabled, abusechEnabled,
+      siemOpenUrls: { ...siemOpenUrls },
+      uiTheme,
+      favorites: queryFavorites.map(f => ({ ...f }))
     };
   }
   function collectKeysForExport() {
     const parse = (ta) => (ta ? ta.value.split('\n').map(k => k.trim()).filter(k => k.length > 0) : []);
-    return { vt: parse(vtApiKeysTextarea), mb: parse(mbApiKeysTextarea), abuseipdb: parse(abuseipdbApiKeysTextarea) };
+    const out = { vt: parse(vtApiKeysTextarea), mb: parse(mbApiKeysTextarea), abuseipdb: parse(abuseipdbApiKeysTextarea) };
+    for (const cfg of NEW_SOURCE_SETTINGS) out[cfg.prefix] = parse(cfg.textarea);
+    return out;
   }
   function downloadConfig(includeKeys) {
     const payload = buildConfigExport(
@@ -3204,10 +4178,19 @@ document.addEventListener('DOMContentLoaded', async () => {
         if (s.vtEnabled !== undefined) toStore.vtEnabled = s.vtEnabled;
         if (s.mbEnabled !== undefined) toStore.mbEnabled = s.mbEnabled;
         if (s.abuseipdbEnabled !== undefined) toStore.abuseipdbEnabled = s.abuseipdbEnabled;
+        for (const cfg of NEW_SOURCE_SETTINGS) {
+          if (s[cfg.prefix + 'Enabled'] !== undefined) toStore[cfg.prefix + 'Enabled'] = s[cfg.prefix + 'Enabled'];
+        }
+        if (s.siemOpenUrls !== undefined) toStore.siemOpenUrls = s.siemOpenUrls;
+        if (s.uiTheme !== undefined) toStore.uiTheme = s.uiTheme;
+        if (s.favorites !== undefined) toStore.queryFavorites = s.favorites;
         if (validated.apiKeys) {
           if (validated.apiKeys.vt !== undefined) toStore.vtApiKeys = validated.apiKeys.vt;
           if (validated.apiKeys.mb !== undefined) toStore.mbApiKeys = validated.apiKeys.mb;
           if (validated.apiKeys.abuseipdb !== undefined) toStore.abuseipdbApiKeys = validated.apiKeys.abuseipdb;
+          for (const cfg of NEW_SOURCE_SETTINGS) {
+            if (validated.apiKeys[cfg.prefix] !== undefined) toStore[cfg.prefix + 'ApiKeys'] = validated.apiKeys[cfg.prefix];
+          }
         }
         await chrome.storage.local.set(toStore);
         // Aplica sem fechar o painel: visibilidade/colapso dos cards na hora,
@@ -3230,6 +4213,10 @@ document.addEventListener('DOMContentLoaded', async () => {
         if (showApiKeysCheckbox) {
           showApiKeysCheckbox.checked = false;
           document.body.classList.remove('show-secrets');
+        }
+        if (toStore.queryFavorites) {
+          queryFavorites = toStore.queryFavorites;
+          renderHistoryDropdown();
         }
         await loadSettings();
         switchTab(defaultTab);
@@ -3316,6 +4303,14 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
   });
 
+  // 1.2.0 relatorio completo: fontes novas + CVE do resultado atual/cache.
+  function currentExtraReports() {
+    return {
+      shodan: lastShodanReport, greynoise: lastGreyNoiseReport, otx: lastOtxReport,
+      urlhaus: lastUrlhausReport, threatfox: lastThreatFoxReport, cve: lastCveReport
+    };
+  }
+
   // Export TXT handler
   if (reputationExportTxtBtn) {
     reputationExportTxtBtn.addEventListener('click', () => {
@@ -3371,6 +4366,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         } else {
           lines.push('  ' + t('noDataDisabled'));
         }
+        lines.push(...extraReportTxtLines(currentExtraReports(), t));
         lines.push("==================================================");
 
         const blob = new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' });
@@ -3443,7 +4439,8 @@ document.addEventListener('DOMContentLoaded', async () => {
         } else {
           lines.push('  ' + t('noDataDisabled'));
         }
-        lines.push("================================================--");
+        lines.push(...extraReportTxtLines(currentExtraReports(), t));
+        lines.push("==================================================");
 
         const blob = new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' });
         const url = URL.createObjectURL(blob);
@@ -3549,6 +4546,7 @@ document.addEventListener('DOMContentLoaded', async () => {
           lines.push('  ' + t('noDataDisabled'));
         }
 
+        lines.push(...extraReportTxtLines(currentExtraReports(), t));
         lines.push("==================================================");
 
         const blob = new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' });
@@ -3664,6 +4662,7 @@ document.addEventListener('DOMContentLoaded', async () => {
               
               <h2>${t('vtVerdictsSection')}</h2>
               ${vtHtml}
+              ${extraReportHtml(currentExtraReports(), t)}
             </div>
           </body>
           </html>
@@ -3785,6 +4784,7 @@ document.addEventListener('DOMContentLoaded', async () => {
               
               <h2>${t('vtVerdictsSection')}</h2>
               ${vtHtml}
+              ${extraReportHtml(currentExtraReports(), t)}
             </div>
           </body>
           </html>
@@ -3940,6 +4940,7 @@ document.addEventListener('DOMContentLoaded', async () => {
               
               <h2>5. MalwareBazaar (Abuse.ch)</h2>
               ${mbHtml}
+              ${extraReportHtml(currentExtraReports(), t)}
             </div>
           </body>
           </html>
@@ -5117,6 +6118,196 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   // Bind Unified Check reputation triggers
   let reputationRunning = false;
+  // ---- 1.1.0 fontes novas com chave (rotacao + retry, padrao existente) ----
+  function disabledSourceHtml(disabledKey) {
+    return `<div style="text-align:center; padding:15px 10px;">
+      <span class="vt-suspicious-badge" style="background:rgba(202, 103, 2, 0.1); color:#ca6702; border-color:#ca6702; border-radius:4px; padding:2px 6px;">${t('disabled')}</span>
+      <p style="font-size:11px; color:var(--text-muted); margin-top:8px; line-height:1.4;">${t(disabledKey)}<br>${t('clickGear')}</p>
+    </div>`;
+  }
+  function metaRow(label, value) {
+    return `<div class="vt-meta-row"><span class="vt-meta-label">${esc(label)}</span><span class="vt-meta-val" title="${esc(value)}">${esc(value)}</span></div>`;
+  }
+  // request(apiKey) -> { url, options }; onJson(json, status) renderiza e
+  // guarda o relatorio normalizado. 404 com significado (Shodan sem host)
+  // tambem vai para onJson. Rotacao em 401/403/429 como nas fontes atuais.
+  async function checkKeyedSource(cfg) {
+    const contentDiv = document.getElementById('tab-content-' + cfg.tab);
+    if (!contentDiv) return;
+    contentDiv.innerHTML = `<div class="vt-loading">${t('checking').replace('{name}', cfg.name)}</div>`;
+    cfg.clear();
+    if (!cfg.enabled || cfg.keys.length === 0) {
+      contentDiv.innerHTML = disabledSourceHtml(cfg.disabledKey);
+      return;
+    }
+    let success = false;
+    let errorMsg = t('unknownError');
+    for (let i = 0; i < cfg.keys.length; i++) {
+      try {
+        const req = cfg.request(cfg.keys[i]);
+        const res = await fetchWithRetry(req.url, req.options || {});
+        if (res.status === 200 || (cfg.accept404 && res.status === 404)) {
+          let json = null;
+          try { json = await res.json(); } catch (e) { json = null; }
+          cfg.onJson(json, res.status, contentDiv);
+          success = true;
+          break;
+        } else if (res.status === 401 || res.status === 403) {
+          console.warn(cfg.name + ' key #' + (i + 1) + ' invalid (401/403). Rotating.');
+          errorMsg = t('invalidCreds');
+        } else if (res.status === 429) {
+          console.warn(cfg.name + ' key #' + (i + 1) + ' rate limited (429). Rotating.');
+          errorMsg = t('rateLimit');
+        } else {
+          errorMsg = t('apiErrorCode').replace('{n}', res.status);
+        }
+      } catch (err) {
+        console.warn(cfg.name + ' connection error on key #' + (i + 1) + ':', err);
+        errorMsg = t('netFail').replace('{name}', cfg.name);
+      }
+    }
+    if (!success) contentDiv.innerHTML = `<div class="vt-error">${esc(errorMsg)}</div>`;
+  }
+
+  async function checkShodan(ip) {
+    return checkKeyedSource({
+      tab: 'shodan', name: 'Shodan', enabled: shodanEnabled, keys: shodanApiKeys,
+      disabledKey: 'disabledShodan', accept404: true,
+      clear: () => { lastShodanReport = null; },
+      request: (key) => ({ url: 'https://api.shodan.io/shodan/host/' + encodeURIComponent(ip) + '?key=' + encodeURIComponent(key) }),
+      onJson: (json, status, div) => {
+        const r = normalizeShodan(json, status);
+        lastShodanReport = r;
+        if (!r.found) {
+          div.innerHTML = `<div style="text-align:center; padding:10px 0;"><span class="vt-clean-badge">${t('notFound')}</span><p style="font-size:11px; color:var(--text-muted); margin-top:8px;">${t('notInBase')}</p></div>`;
+          return;
+        }
+        const badge = r.vulns.length
+          ? `<span class="vt-suspicious-badge">${esc(r.vulns.length)} CVE</span>`
+          : `<span class="vt-clean-badge">${t('noKnownDetection')}</span>`;
+        div.innerHTML = `<div style="margin-bottom:12px; display:flex; justify-content:space-between; align-items:center;"><span style="font-size:11px; font-weight:700; color:var(--text-muted); text-transform:uppercase;">${t('verdict')}</span>${badge}</div>` +
+          metaRow(t('portsWord'), r.ports.join(', ') || t('unknown')) +
+          metaRow(t('vulnerabilitiesWord'), r.vulns.join(', ') || t('noWord')) +
+          metaRow(t('organizationWord'), r.org || r.isp || t('unknown')) +
+          metaRow(t('hostnamesWord'), r.hostnames.join(', ') || t('unknown')) +
+          metaRow(t('country'), r.country || t('unknown')) +
+          metaRow(t('lastUpdate'), r.lastUpdate || t('unknown'));
+      }
+    });
+  }
+
+  async function checkGreyNoise(ip) {
+    return checkKeyedSource({
+      tab: 'greynoise', name: 'GreyNoise', enabled: greynoiseEnabled, keys: greynoiseApiKeys,
+      disabledKey: 'disabledGreyNoise', accept404: true,
+      clear: () => { lastGreyNoiseReport = null; },
+      request: (key) => ({
+        url: 'https://api.greynoise.io/v3/community/' + encodeURIComponent(ip),
+        options: { headers: { key, Accept: 'application/json' } }
+      }),
+      onJson: (json, status, div) => {
+        const r = normalizeGreyNoise(json, status);
+        lastGreyNoiseReport = r;
+        const cls = r.classification || 'unknown';
+        const badge = cls === 'malicious'
+          ? `<span class="vt-malicious-badge">${t('malicious')}</span>`
+          : cls === 'benign'
+            ? `<span class="vt-clean-badge">${t('benignWord')}</span>`
+            : `<span class="vt-suspicious-badge">${esc(cls)}</span>`;
+        div.innerHTML = `<div style="margin-bottom:12px; display:flex; justify-content:space-between; align-items:center;"><span style="font-size:11px; font-weight:700; color:var(--text-muted); text-transform:uppercase;">${t('verdict')}</span>${badge}</div>` +
+          metaRow(t('classificationWord'), cls) +
+          metaRow(t('noiseWord'), r.noise ? t('yes') : t('no')) +
+          metaRow(t('organizationWord'), r.name || t('unknown')) +
+          metaRow(t('lastSeen'), r.lastSeen || t('unknown'));
+      }
+    });
+  }
+
+  async function checkOtx(repType, indicator) {
+    const otxType = repType === 'ip' ? (indicator.includes(':') ? 'IPv6' : 'IPv4')
+      : repType === 'domain' ? 'domain' : 'file';
+    return checkKeyedSource({
+      tab: 'otx', name: 'AlienVault OTX', enabled: otxEnabled, keys: otxApiKeys,
+      disabledKey: 'disabledOtx',
+      clear: () => { lastOtxReport = null; },
+      request: (key) => ({
+        url: 'https://otx.alienvault.com/api/v1/indicators/' + otxType + '/' + encodeURIComponent(indicator) + '/general',
+        options: { headers: { 'X-OTX-API-KEY': key, Accept: 'application/json' } }
+      }),
+      onJson: (json, status, div) => {
+        const r = normalizeOtx(json);
+        lastOtxReport = r;
+        const badge = r.pulseCount > 0
+          ? `<span class="vt-suspicious-badge">${esc(r.pulseCount)} ${t('pulsesWord')}</span>`
+          : `<span class="vt-clean-badge">${t('noKnownDetection')}</span>`;
+        div.innerHTML = `<div style="margin-bottom:12px; display:flex; justify-content:space-between; align-items:center;"><span style="font-size:11px; font-weight:700; color:var(--text-muted); text-transform:uppercase;">${t('verdict')}</span>${badge}</div>` +
+          metaRow(t('pulsesWord'), String(r.pulseCount)) +
+          (r.pulseNames.length ? metaRow('Pulses', r.pulseNames.join(' · ')) : '');
+      }
+    });
+  }
+
+  async function checkUrlhaus(repType, indicator) {
+    const isHash = repType === 'hash';
+    return checkKeyedSource({
+      tab: 'urlhaus', name: 'URLhaus', enabled: abusechEnabled, keys: abusechApiKeys,
+      disabledKey: 'disabledAbuseCh',
+      clear: () => { lastUrlhausReport = null; },
+      request: (key) => ({
+        url: isHash ? 'https://urlhaus-api.abuse.ch/v1/payload/' : 'https://urlhaus-api.abuse.ch/v1/host/',
+        options: {
+          method: 'POST',
+          headers: { 'Auth-Key': key, 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: isHash
+            ? (indicator.length === 32 ? 'md5_hash=' : 'sha256_hash=') + encodeURIComponent(indicator)
+            : 'host=' + encodeURIComponent(indicator)
+        }
+      }),
+      onJson: (json, status, div) => {
+        const r = normalizeUrlhaus(json);
+        lastUrlhausReport = r;
+        if (!r.found) {
+          div.innerHTML = `<div style="text-align:center; padding:10px 0;"><span class="vt-clean-badge">${t('notFound')}</span><p style="font-size:11px; color:var(--text-muted); margin-top:8px;">${t('notInBase')}</p></div>`;
+          return;
+        }
+        div.innerHTML = `<div style="margin-bottom:12px; display:flex; justify-content:space-between; align-items:center;"><span style="font-size:11px; font-weight:700; color:var(--text-muted); text-transform:uppercase;">${t('verdict')}</span><span class="vt-malicious-badge">${esc(r.urlCount)} URL</span></div>` +
+          metaRow(t('urlsFoundWord'), String(r.urlCount)) +
+          (r.urls.length ? metaRow('URLs', r.urls.join(' · ')) : '') +
+          metaRow(t('firstSeen'), r.firstSeen || t('unknown'));
+      }
+    });
+  }
+
+  async function checkThreatFox(indicator) {
+    return checkKeyedSource({
+      tab: 'threatfox', name: 'ThreatFox', enabled: abusechEnabled, keys: abusechApiKeys,
+      disabledKey: 'disabledAbuseCh',
+      clear: () => { lastThreatFoxReport = null; },
+      request: (key) => ({
+        url: 'https://threatfox-api.abuse.ch/api/v1/',
+        options: {
+          method: 'POST',
+          headers: { 'Auth-Key': key, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ query: 'search_ioc', search_term: indicator })
+        }
+      }),
+      onJson: (json, status, div) => {
+        const r = normalizeThreatFox(json);
+        lastThreatFoxReport = r;
+        if (!r.found) {
+          div.innerHTML = `<div style="text-align:center; padding:10px 0;"><span class="vt-clean-badge">${t('notFound')}</span><p style="font-size:11px; color:var(--text-muted); margin-top:8px;">${t('notInBase')}</p></div>`;
+          return;
+        }
+        div.innerHTML = `<div style="margin-bottom:12px; display:flex; justify-content:space-between; align-items:center;"><span style="font-size:11px; font-weight:700; color:var(--text-muted); text-transform:uppercase;">${t('verdict')}</span><span class="vt-malicious-badge">${t('knownSample')}</span></div>` +
+          metaRow(t('threatTypeWord'), r.threatType || t('unknown')) +
+          metaRow(t('malwareWord'), r.malware || t('unknown')) +
+          metaRow(t('confidenceWord'), r.confidence === null ? t('unknown') : r.confidence + '%') +
+          metaRow(t('firstSeen'), r.firstSeen || t('unknown')) +
+          metaRow(t('lastSeen'), r.lastSeen || t('unknown'));
+      }
+    });
+  }
+
   async function runReputationCheck(opts = {}) {
       const rawVal = inputValue.value.trim();
       if (!rawVal) return;
@@ -5158,18 +6349,8 @@ document.addEventListener('DOMContentLoaded', async () => {
           if (reputationTitleText) reputationTitleText.textContent = t('repIp');
         }
 
-        // Configure active tabs for IP
-        const hashTabs = ['hash-tab-cymru', 'hash-tab-threatminer', 'hash-tab-circl', 'hash-tab-mb', 'hash-tab-whois', 'hash-tab-urlscan'];
-        const ipTabs = ['hash-tab-ipgeo', 'hash-tab-abuseipdb', 'hash-tab-vt'];
-
-        hashTabs.forEach(id => {
-          const tab = document.getElementById(id);
-          if (tab) tab.classList.add('hidden');
-        });
-
-        ipTabs.forEach(id => {
-          const tab = document.getElementById(id);
-          if (tab) tab.classList.remove('hidden');
+        document.querySelectorAll('.hash-tab').forEach(tab => {
+          tab.classList.toggle('hidden', !REP_TABS_BY_TYPE.ip.includes(tab.getAttribute('data-hash-tab')));
         });
 
         let defaultTab = 'ipgeo';
@@ -5201,7 +6382,12 @@ document.addEventListener('DOMContentLoaded', async () => {
         const queries = [
           checkFreeIpgeo(ip),
           checkAbuseIpdb(ip),
-          checkVirusTotalIp(ip)
+          checkVirusTotalIp(ip),
+          checkShodan(ip),
+          checkGreyNoise(ip),
+          checkOtx('ip', ip),
+          checkUrlhaus('ip', ip),
+          checkThreatFox(ip)
         ];
 
         await Promise.all(queries);
@@ -5238,18 +6424,8 @@ document.addEventListener('DOMContentLoaded', async () => {
           if (reputationTitleText) reputationTitleText.textContent = t('repDomain');
         }
 
-        // Configure active tabs for Domain
-        const otherTabs = ['hash-tab-cymru', 'hash-tab-threatminer', 'hash-tab-circl', 'hash-tab-mb', 'hash-tab-ipgeo', 'hash-tab-abuseipdb'];
-        const domainTabs = ['hash-tab-whois', 'hash-tab-urlscan', 'hash-tab-vt'];
-
-        otherTabs.forEach(id => {
-          const tab = document.getElementById(id);
-          if (tab) tab.classList.add('hidden');
-        });
-
-        domainTabs.forEach(id => {
-          const tab = document.getElementById(id);
-          if (tab) tab.classList.remove('hidden');
+        document.querySelectorAll('.hash-tab').forEach(tab => {
+          tab.classList.toggle('hidden', !REP_TABS_BY_TYPE.domain.includes(tab.getAttribute('data-hash-tab')));
         });
 
         let defaultTab = 'whois';
@@ -5281,7 +6457,10 @@ document.addEventListener('DOMContentLoaded', async () => {
         const queries = [
           checkRdapWhois(domain),
           checkUrlscan(domain),
-          checkVirusTotalDomain(domain)
+          checkVirusTotalDomain(domain),
+          checkOtx('domain', domain),
+          checkUrlhaus('domain', domain),
+          checkThreatFox(domain)
         ];
 
         await Promise.all(queries);
@@ -5318,18 +6497,8 @@ document.addEventListener('DOMContentLoaded', async () => {
           if (reputationTitleText) reputationTitleText.textContent = t('repHash');
         }
 
-        // Configure active tabs for Hash
-        const hashTabs = ['hash-tab-cymru', 'hash-tab-threatminer', 'hash-tab-circl', 'hash-tab-vt', 'hash-tab-mb'];
-        const ipTabs = ['hash-tab-ipgeo', 'hash-tab-abuseipdb', 'hash-tab-whois', 'hash-tab-urlscan'];
-
-        ipTabs.forEach(id => {
-          const tab = document.getElementById(id);
-          if (tab) tab.classList.add('hidden');
-        });
-
-        hashTabs.forEach(id => {
-          const tab = document.getElementById(id);
-          if (tab) tab.classList.remove('hidden');
+        document.querySelectorAll('.hash-tab').forEach(tab => {
+          tab.classList.toggle('hidden', !REP_TABS_BY_TYPE.hash.includes(tab.getAttribute('data-hash-tab')));
         });
 
         let defaultTab = 'cymru';
@@ -5363,7 +6532,10 @@ document.addEventListener('DOMContentLoaded', async () => {
           checkThreatMiner(hash),
           checkCirclHashlookup(hash),
           checkVirusTotal(hash),
-          checkMalwareBazaar(hash)
+          checkMalwareBazaar(hash),
+          checkOtx('hash', hash),
+          checkUrlhaus('hash', hash),
+          checkThreatFox(hash)
         ];
 
         await Promise.all(queries);
@@ -5423,7 +6595,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     return {
       cymru: lastCymruReport, threatminer: lastThreatMinerReport, circl: lastCirclReport,
       vt: lastVtReport, mb: lastMbReport, ipgeo: lastIpgeoReport,
-      abuseipdb: lastAbuseipdbReport, whois: lastWhoisReport, urlscan: lastUrlscanReport
+      abuseipdb: lastAbuseipdbReport, whois: lastWhoisReport, urlscan: lastUrlscanReport,
+      shodan: lastShodanReport, greynoise: lastGreyNoiseReport, otx: lastOtxReport,
+      urlhaus: lastUrlhausReport, threatfox: lastThreatFoxReport
     };
   }
 

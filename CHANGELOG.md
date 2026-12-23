@@ -2,6 +2,24 @@
 
 Histórico de versões da extensão. A numeração pública começa na **1.0.0**, primeira release pública, em 22/12/2026. Antes disso houve um ciclo de desenvolvimento interno (numeração interna 1.0–1.8, dezembro de 2026), registrado abaixo como pré-release para não perder o histórico; os números internos não foram publicados em loja nenhuma.
 
+## 1.2.0 — 23/12/2026
+
+- Relatório completo: exportação TXT e relatório para impressão/PDF ganham as seções das fontes novas (Shodan, GreyNoise, AlienVault OTX, URLhaus, ThreatFox) e da última CVE consultada (OSV/NVD), quando o resultado existe (consulta atual ou cache); fonte ausente não vira seção inventada e o HTML do PDF continua escapado.
+- Query em lote da lista de IOCs extraídos: botão "Gerar queries do lote" preenche os cards com a query combinada (OR dentro e entre campos onde a sintaxe permite; blocos comentados por campo nas plataformas de tabelas; Sigma em documentos YAML separados), agrupando por tipo, com teto de 100 IOCs e aviso do que ficou de fora. CVE não vira query. Copiável por destino e compatível com o botão Abrir.
+- Dois destinos novos: CrowdStrike Falcon (CQL) e Microsoft Defender Advanced Hunting (KQL, tabelas Device*), com período, negação, múltiplos valores e curingas; cards nascem ocultos, com checkbox em Exibir SIEMs, URL de console própria e integração com lote/Sigma/Copiar Todas. Templates de schema comum; confira o campo no seu ambiente.
+- Favoritos de query: fixar busca do histórico com a estrela, nome editável, reaplicar com um clique e remover; persistência local própria (limpar histórico não apaga favorito), incluídos no exportar/importar configurações com validação estrita.
+- Tema claro e atalhos de teclado: seletor Escuro/Claro/Automático (sistema) persistido e incluído no backup de configurações; Alt+F foca o valor, Alt+S configurações, Alt+H histórico, Alt+1…9,0 copia o card visível na posição e `/` foca o valor fora de campos de texto, sem roubar teclas durante a digitação.
+- Descrições/resumos de loja seguem sem enumerar marcas (Yellow Argon); lista completa só no README/página. Nada submetido a loja nesta versão sem ordem do autor.
+
+## 1.1.0 — 22/12/2026
+
+- Exportar Sigma: card com regra Sigma YAML gerada localmente a partir de campo, valor, período (como comentário, Sigma não tem janela) e negação, com escape YAML correto e sem tag ATT&CK inventada.
+- Fontes de reputação novas com chave própria do usuário (configurações, mascaradas, rotação e retry no padrão existente): Shodan (portas, organização, CVEs do host) e GreyNoise (classificação do IP); AlienVault OTX (pulses), URLhaus e ThreatFox da abuse.ch (IP/domínio/hash). Sem chave, a aba diz desativado e o lote trata como sem fonte, sem veredito inventado. Selos do lote atualizados com critérios documentados por fonte.
+- CVE na extração de IOCs da página: reconhece CVE-AAAA-NNNN(+), lista junto e, ao clicar, consulta OSV.dev sem chave com fallback para o NVD (severidade e resumo). CVE não entra na reputação nem é enviada a fontes de IP/domínio/hash.
+- Abrir no SIEM: URL de console opcional por plataforma nas configurações, com placeholder `{query}` (sem placeholder, a query vai como parâmetro `q=`); botão Abrir por card só aparece com URL configurada e só envia a query ao endereço do próprio usuário, em nova aba. Só http/https.
+- LOLBAS/LOLDrivers local: base offline embutida com 50 binários Windows conhecidos por abuso; ao digitar processo conhecido (nome ou caminho), selo local com técnica resumida PT/EN e link de referência. Sem rede.
+- Host permissions novas só dos domínios das fontes novas e de CVE. Exportar/importar configurações cobre as chaves novas (sem chaves por padrão) e as URLs de console. Privacidade e fichas em `store/` atualizadas. Nada submetido a loja nesta versão sem ordem do autor.
+
 ## 1.0.1 — 22/12/2026
 
 - Botões no rodapé do painel: Site, GitHub e Doar.

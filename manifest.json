@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "__MSG_appName__",
-  "version": "1.0.1",
+  "version": "1.2.0",
   "description": "__MSG_appDesc__",
   "homepage_url": "https://perciocastelo.com.br/projetos/br/siemtool.html",
   "permissions": [
@@ -25,7 +25,14 @@
     "https://rdap.org/",
     "https://dns.google/",
     "https://ipwho.is/",
-    "https://api64.ipify.org/"
+    "https://api64.ipify.org/",
+    "https://api.shodan.io/",
+    "https://api.greynoise.io/",
+    "https://otx.alienvault.com/",
+    "https://urlhaus-api.abuse.ch/",
+    "https://threatfox-api.abuse.ch/",
+    "https://api.osv.dev/",
+    "https://services.nvd.nist.gov/"
   ],
   "action": {
     "default_icon": {

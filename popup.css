@@ -16,7 +16,45 @@
   --text-main: #e2e1e9;
   --text-muted: #8b899c;
   --code-bg: #07040a;
+  --surface-1: rgba(255, 255, 255, 0.02);
+  --surface-2: rgba(255, 255, 255, 0.03);
+  --surface-3: rgba(255, 255, 255, 0.04);
+  --surface-4: rgba(255, 255, 255, 0.05);
+  --hairline: rgba(255, 255, 255, 0.05);
+  --hairline-strong: rgba(255, 255, 255, 0.08);
+  --dropdown-bg: #161122;
+  --overlay-bg: rgba(11, 7, 18, 0.85);
+  --inset-bg: rgba(0, 0, 0, 0.25);
 }
+
+/* 1.2.0 tema claro: mesmas variaveis, contraste legivel */
+html[data-theme="light"] {
+  --bg-color: #f4f2f8;
+  --panel-bg: rgba(255, 255, 255, 0.88);
+  --border-color: rgba(0, 119, 182, 0.28);
+  --border-glow: rgba(0, 119, 182, 0.5);
+  --neon-cyan: #0077b6;
+  --neon-cyan-glow: rgba(0, 119, 182, 0.35);
+  --neon-pink: #c2185b;
+  --neon-pink-glow: rgba(194, 24, 91, 0.35);
+  --neon-green: #1b7a1e;
+  --neon-green-glow: rgba(27, 122, 30, 0.3);
+  --text-main: #1d1a2b;
+  --text-muted: #5a5670;
+  --code-bg: #ffffff;
+  --surface-1: rgba(20, 16, 40, 0.03);
+  --surface-2: rgba(20, 16, 40, 0.04);
+  --surface-3: rgba(20, 16, 40, 0.05);
+  --surface-4: rgba(20, 16, 40, 0.06);
+  --hairline: rgba(20, 16, 40, 0.1);
+  --hairline-strong: rgba(20, 16, 40, 0.16);
+  --dropdown-bg: #ffffff;
+  --overlay-bg: rgba(244, 242, 248, 0.88);
+  --inset-bg: rgba(20, 16, 40, 0.05);
+}
+html[data-theme="light"] .siem-badge.sigma { background: rgba(27, 122, 30, 0.12); }
+html[data-theme="light"] .ioc-verdict-clean { background: rgba(27, 122, 30, 0.1); }
+html[data-theme="light"] .ioc-batch-notice { color: #8a6100; }
 
 /* Base resets & typography */
 * {
@@ -111,10 +149,10 @@ body {
   text-transform: uppercase;
   letter-spacing: 1px;
   color: var(--text-muted);
-  background: rgba(255, 255, 255, 0.03);
+  background: var(--surface-2);
   padding: 4px 8px;
   border-radius: 4px;
-  border: 1px solid rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--hairline);
 }
 
 .badge-status.ip-badge {
@@ -285,7 +323,7 @@ label {
   top: 100%;
   left: 0;
   right: 0;
-  background-color: #161122;
+  background-color: var(--dropdown-bg);
   border: 1px solid rgba(0, 242, 254, 0.3);
   border-radius: 0 0 4px 4px;
   max-height: 180px;
@@ -299,7 +337,7 @@ label {
   justify-content: space-between;
   align-items: center;
   padding: 8px 12px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  border-bottom: 1px solid var(--hairline);
   cursor: pointer;
   font-family: monospace;
   font-size: 11px;
@@ -407,8 +445,8 @@ label {
   justify-content: space-between;
   align-items: center;
   padding: 8px 12px;
-  background: rgba(255, 255, 255, 0.02);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  background: var(--surface-1);
+  border-bottom: 1px solid var(--hairline);
   cursor: pointer;
   user-select: none;
 }
@@ -453,8 +491,8 @@ label {
   display: flex;
   align-items: center;
   gap: 4px;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: var(--surface-3);
+  border: 1px solid var(--hairline-strong);
   color: var(--text-muted);
   padding: 3px 8px;
   border-radius: 4px;
@@ -584,8 +622,8 @@ label {
 /* Wazuh Tabs Sub-navigation */
 .wazuh-tabs {
   display: flex;
-  background: rgba(0, 0, 0, 0.25);
-  border: 1px solid rgba(255, 255, 255, 0.05);
+  background: var(--inset-bg);
+  border: 1px solid var(--hairline);
   border-radius: 4px;
   padding: 2px;
   margin-left: 8px;
@@ -606,7 +644,7 @@ label {
 
 .wazuh-tab:hover {
   color: var(--text-main);
-  background: rgba(255, 255, 255, 0.05);
+  background: var(--surface-4);
 }
 
 .wazuh-tab.active {
@@ -671,7 +709,7 @@ label {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  border-bottom: 1px solid var(--hairline);
   padding-bottom: 12px;
   margin-bottom: 4px;
 }
@@ -831,7 +869,7 @@ label {
   left: 0;
   width: 100%;
   height: 100%;
-  background: rgba(11, 7, 18, 0.85);
+  background: var(--overlay-bg);
   backdrop-filter: blur(12px);
   z-index: 1000;
   display: flex;
@@ -866,8 +904,8 @@ label {
   justify-content: space-between;
   align-items: center;
   padding: 14px 16px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-  background: rgba(255, 255, 255, 0.02);
+  border-bottom: 1px solid var(--hairline);
+  background: var(--surface-1);
 }
 .settings-header h2 {
   font-size: 16px;
@@ -926,10 +964,10 @@ label {
 }
 .settings-footer {
   padding: 12px 16px;
-  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  border-top: 1px solid var(--hairline);
   display: flex;
   justify-content: flex-end;
-  background: rgba(255, 255, 255, 0.02);
+  background: var(--surface-1);
 }
 .save-settings-btn {
   background: linear-gradient(135deg, var(--neon-cyan) 0%, #0077b6 100%);
@@ -1015,8 +1053,8 @@ label {
   justify-content: space-between;
   align-items: center;
   padding: 8px 12px;
-  background: rgba(255, 255, 255, 0.02);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  background: var(--surface-1);
+  border-bottom: 1px solid var(--hairline);
 }
 .vt-title-row {
   display: flex;
@@ -1039,8 +1077,8 @@ label {
   gap: 6px;
 }
 .vt-action-btn {
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: var(--surface-3);
+  border: 1px solid var(--hairline-strong);
   color: var(--text-muted);
   padding: 2px 6px;
   border-radius: 4px;
@@ -1139,8 +1177,8 @@ label {
   text-align: center;
 }
 .vt-stat-box {
-  background: rgba(0, 0, 0, 0.2);
-  border: 1px solid rgba(255, 255, 255, 0.05);
+  background: var(--inset-bg);
+  border: 1px solid var(--hairline);
   border-radius: 4px;
   padding: 6px 4px;
 }
@@ -1165,7 +1203,7 @@ label {
   justify-content: space-between;
   font-size: 10px;
   margin-bottom: 6px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+  border-bottom: 1px solid var(--hairline);
   padding-bottom: 4px;
 }
 .vt-meta-label {
@@ -1182,7 +1220,7 @@ label {
 }
 .vt-engines-list {
   margin-top: 8px;
-  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  border-top: 1px solid var(--hairline);
   padding-top: 8px;
 }
 .vt-engines-title {
@@ -1213,7 +1251,7 @@ label {
 /* Hash Reputation Tabs Styles */
 .hash-tabs {
   display: flex;
-  background: rgba(0, 0, 0, 0.25);
+  background: var(--inset-bg);
   border-bottom: 1px solid var(--border-color);
   padding: 4px 6px 0 6px;
   gap: 2px;
@@ -1243,14 +1281,14 @@ label {
 
 .hash-tab:hover {
   color: var(--text-main);
-  background: rgba(255, 255, 255, 0.03);
+  background: var(--surface-2);
 }
 
 .hash-tab.active {
   color: var(--neon-cyan);
   background: rgba(22, 17, 34, 0.95);
   border: 1px solid var(--border-color);
-  border-bottom: 1px solid #161122; /* Matches the background of the body */
+  border-bottom: 1px solid var(--dropdown-bg);
   margin-bottom: -1px;
   box-shadow: 0 -2px 8px rgba(0, 242, 254, 0.1);
   text-shadow: 0 0 4px rgba(0, 242, 254, 0.2);
@@ -1346,7 +1384,7 @@ body.show-secrets .secret-field { -webkit-text-security: none; }
 }
 .ioc-item {
   display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; cursor: pointer;
-  background: transparent; border: 0; border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  background: transparent; border: 0; border-bottom: 1px solid var(--hairline);
   color: var(--text-main); font-family: monospace; font-size: 11px; padding: 5px 4px;
 }
 .ioc-item-value { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -1383,7 +1421,7 @@ body.show-secrets .secret-field { -webkit-text-security: none; }
 /* Lote 7: onboarding de primeira abertura */
 .onboarding-panel {
   position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-  background: rgba(11, 7, 18, 0.85); backdrop-filter: blur(12px);
+  background: var(--overlay-bg); backdrop-filter: blur(12px);
   z-index: 1100; display: flex; justify-content: center; align-items: center;
 }
 .onboarding-panel.hidden { display: none !important; }
@@ -1396,8 +1434,8 @@ body.show-secrets .secret-field { -webkit-text-security: none; }
 }
 .onboarding-header {
   display: flex; justify-content: space-between; align-items: center;
-  padding: 14px 16px; border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-  background: rgba(255, 255, 255, 0.02);
+  padding: 14px 16px; border-bottom: 1px solid var(--hairline);
+  background: var(--surface-1);
 }
 .onboarding-progress { font-size: 11px; font-weight: 700; color: var(--text-muted); }
 .onboarding-body { padding: 18px 16px 6px; min-height: 118px; }
@@ -1412,7 +1450,7 @@ body.show-secrets .secret-field { -webkit-text-security: none; }
 }
 .onboarding-skip-btn {
   background: transparent; color: var(--text-muted);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: 1px solid var(--hairline-strong);
 }
 .onboarding-skip-btn:hover { color: var(--text-main); border-color: var(--border-glow); }
 .onboarding-next-btn {
@@ -1424,3 +1462,20 @@ body.show-secrets .secret-field { -webkit-text-security: none; }
 .onboarding-panel .close-settings-btn:focus-visible {
   outline: 2px solid var(--neon-cyan); outline-offset: 2px;
 }
+
+/* 1.1.0: LOLBAS, CVE, abrir no SIEM, Sigma */
+.lolbas-alert { margin-top:6px; padding:8px 10px; border:1px solid #ca6702; border-radius:6px; background:rgba(202,103,2,.08); font-size:11px; line-height:1.45; color:var(--text-main); }
+.lolbas-alert a { color:var(--neon-cyan); }
+.cve-result { margin-top:8px; padding:8px 10px; border:1px solid var(--border-color); border-radius:6px; font-size:11px; line-height:1.5; }
+.open-siem-btn { background:transparent; border:1px solid var(--border-color); color:var(--text-main); border-radius:4px; padding:2px 8px; font-size:11px; cursor:pointer; }
+.open-siem-btn:hover { border-color:var(--neon-cyan); color:var(--neon-cyan); }
+.siem-badge.sigma { background:rgba(57,255,20,.12); color:var(--neon-green); }
+
+/* 1.2.0: destinos novos + favoritos */
+.siem-badge.crowdstrike { background: #b23a48; color: #fff; }
+.siem-badge.defender { background: #005f73; color: #fff; }
+.history-section-title { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; color: var(--text-muted); padding: 6px 10px 2px; }
+.history-item-pin, .history-item-rename { background: transparent; border: 0; color: var(--text-muted); cursor: pointer; font-size: 13px; padding: 2px 4px; }
+.history-item-pin.pinned { color: #e0a800; }
+.history-item-pin:hover, .history-item-rename:hover { color: var(--neon-cyan); }
+
